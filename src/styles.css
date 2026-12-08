@@ -1064,3 +1064,30 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .selector-cabeza small { font-weight: 400; color: var(--suave); font-size: 0.85rem; }
 .selector-skin .muestras { padding: 0; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .selector-skin .muestra { font-size: 0.76rem; padding: 6px; gap: 4px; }
+
+/* ---------- Tablero grande: el tablero ocupa el alto de la pantalla ----------
+   --fuera es todo lo que no es tablero en vertical: márgenes de la página,
+   la cabecera (si hay) y lo que va arriba/abajo del tablero en su tarjeta. */
+.zona {
+  --margenes: 110px; --cabecera: 0px; --extra: 0px;
+  grid-template-columns:
+    minmax(0, max(340px, calc(100vh - var(--margenes) - var(--cabecera) - var(--extra))))
+    minmax(320px, 400px);
+  max-width: none; justify-content: center; gap: 28px;
+}
+.zona-tablero { max-width: none; width: 100%; }
+.cabecera-zona { max-width: calc(100vh + 330px); }
+.cabecera-zona ~ .zona { --cabecera: 100px; }
+.pasos-indicador ~ .zona { --cabecera: 120px; }
+.zona:has(> .zona-tablero > .tablero:last-child) { --margenes: 80px; }
+.zona:has(.zona-tablero .barra-tablero) { --extra: 48px; }
+.zona:has(.zona-tablero .eval-vertical) { --extra: -10px; }
+.zona:has(.zona-tablero .reloj) { --extra: 40px; }
+.zona:has(.zona-tablero > .jugador, .zona-tablero > .tarjeta-jugador) { --extra: 85px; }
+@media (max-width: 1280px) {
+  .zona { grid-template-columns: minmax(0, max(340px, calc(100vh - var(--margenes) - var(--cabecera) - var(--extra)))) minmax(300px, 330px); gap: 22px; }
+}
+@media (max-width: 1000px) {
+  .zona { grid-template-columns: 1fr; }
+  .zona-tablero { max-width: min(100%, calc(100vh - 140px)); margin-inline: auto; }
+}
