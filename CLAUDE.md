@@ -17,6 +17,12 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
   - `jugar`: objetivo `mate`, `coronar`, `tablas` o `ganar`.
   - `pregunta`
   - `casilla`
+- **Formato de los textos:** lo dibuja `src/components/Texto.tsx`, y la referencia completa está en el comentario de arriba del archivo.
+  - El primer párrafo se muestra como idea principal.
+  - `- **1. Título**: detalle` arma una lista de pasos numerados.
+  - `- **Término**: definición` muestra el término con la definición debajo.
+  - `> texto`, `Regla…:` y `Cuidado:` se muestran como recuadros.
+  - El párrafo que sigue a una lista se muestra como conclusión.
 - **`util.ts`:** `desde('1.e4 e5 …')` devuelve la FEN después de esa secuencia.
 - **`curso/`:** 12 módulos (`m1`…`m12`), que `curso/index.ts` junta en `MODULOS`.
   - `curso/extras.ts` agrega pasos (`PASOS_EXTRA`, por id de lección) y lecciones (`LECCIONES_EXTRA`, por id de módulo) sin tocar los archivos originales.

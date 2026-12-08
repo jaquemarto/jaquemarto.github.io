@@ -15,7 +15,7 @@ export const pensar: Modulo = {
         {
           tipo: 'texto',
           texto:
-            'Los jugadores fuertes no "ven más": **revisan de forma ordenada**. Antes de cada jugada:\n\n- **1. ¿Qué hizo el rival?** ¿Qué ataca su última jugada? ¿Qué amenaza ahora? (Imaginá que le toca mover de nuevo: ¿qué haría?)\n- **2. Jaques, capturas y amenazas** para vos. ¿Hay táctica?\n- **3. Si no hay nada concreto**: plan (mejorar la peor pieza, apuntar a una debilidad).\n- **4. Elegí 2 o 3 candidatas** y compará.\n- **5. Control final (antes de soltar la pieza)**: después de mi jugada, ¿qué jaques, capturas y amenazas tiene el rival? ¿Dejo algo colgado?\n\nEl paso 5 solo, hecho siempre, vale cientos de puntos de rating.',
+            'Los jugadores fuertes no "ven más": **revisan de forma ordenada**. Antes de cada jugada:\n\n- **1. ¿Qué hizo el rival?** ¿Qué ataca su última jugada? ¿Qué amenaza ahora? (Imaginá que le toca mover de nuevo: ¿qué haría?)\n- **2. Jaques, capturas y amenazas** Todo lo forzado que tenés vos. ¿Hay táctica?\n- **3. Si no hay nada concreto** Armá un plan: mejorá tu peor pieza o apuntá a una debilidad.\n- **4. Elegí 2 o 3 candidatas** Compará esas jugadas entre sí antes de decidir.\n- **5. Control final (antes de soltar la pieza)** Después de mi jugada, ¿qué jaques, capturas y amenazas tiene el rival? ¿Dejo algo colgado?\n\nEl paso 5 solo, hecho siempre, vale cientos de puntos de rating.',
         },
         {
           tipo: 'pregunta',

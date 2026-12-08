@@ -217,8 +217,46 @@ cg-board { border-radius: 4px; }
 .mov .m-impreciso { color: #c9a227; }
 
 /* ---------- Lecciones ---------- */
-.texto-leccion { font-size: 1.02rem; }
-.texto-leccion strong { color: var(--acento); }
+/* Textos de las lecciones (componente Texto): bloques con aire parejo entre sí */
+.txt { display: flex; flex-direction: column; gap: 14px; line-height: 1.6; }
+.txt p { margin: 0; }
+.txt strong { font-weight: 650; }
+.txt em { font-style: italic; }
+.ficha-jugada { white-space: nowrap; font-weight: 650; padding: 0 0.38em; border-radius: 6px; background: color-mix(in srgb, currentColor 11%, transparent); }
+.texto-leccion { font-size: 1rem; }
+.texto-leccion > h2 { margin: 0 0 12px; }
+.texto-leccion > .txt { color: color-mix(in srgb, var(--texto) 82%, var(--panel)); }
+.texto-leccion > .txt strong { color: var(--texto); }
+/* Primer párrafo: la idea principal, un poco más grande */
+.txt-entrada { font-size: 1.1rem; line-height: 1.5; color: var(--texto); }
+/* Párrafo de cierre después de una lista: la conclusión */
+.txt-cierre { padding: 2px 0 2px 14px; border-left: 3px solid var(--resalte); color: var(--texto); }
+/* Pasos numerados: línea de tiempo */
+.txt-pasos { list-style: none; margin: 2px 0; padding: 0; }
+.txt-pasos li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-bottom: 18px; }
+.txt-pasos li:last-child { padding-bottom: 0; }
+.txt-pasos li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--borde); }
+.txt-pasos .num { width: 28px; height: 28px; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); font-size: 0.85rem; font-weight: 700; display: grid; place-items: center; }
+.txt-pasos li > div { padding-top: 3px; line-height: 1.5; }
+/* Listas: un solo bloque con separadores finos */
+.txt-lista { list-style: none; margin: 0; padding: 0; border-radius: 14px; background: var(--panel-2); }
+.txt-lista li { position: relative; padding: 10px 16px 10px 34px; line-height: 1.5; }
+.txt-lista li + li { border-top: 1px solid color-mix(in srgb, var(--texto) 8%, transparent); }
+.txt-lista li::before { content: ''; position: absolute; left: 16px; top: calc(10px + 0.75em - 3px); width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--texto) 40%, transparent); }
+/* Título + detalle (pasos y términos) */
+.txt .titulo { color: var(--texto); }
+.txt .aclaracion { color: var(--suave); font-size: 0.92em; }
+.txt .detalle { display: block; margin-top: 2px; font-size: 0.95rem; color: color-mix(in srgb, var(--texto) 68%, var(--panel)); }
+/* Recuadros */
+.txt-recuadro { border-radius: 12px; padding: 11px 15px 12px; color: var(--texto); }
+.txt-recuadro .txt-etiqueta { display: block; margin-bottom: 3px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; }
+.txt-recuadro.clave { background: var(--aviso-fondo); }
+.txt-recuadro.clave .txt-etiqueta { color: var(--aviso); }
+.txt-recuadro.advertencia { background: var(--mal-fondo); }
+.txt-recuadro.advertencia .txt-etiqueta { color: var(--mal); }
+/* Dentro de los cuadros de respuesta (verde/rojo) el texto hereda el color del cuadro */
+.aviso-caja .txt { gap: 10px; }
+.aviso-caja .txt-lista { background: color-mix(in srgb, currentColor 8%, transparent); }
 .opciones { display: flex; flex-direction: column; gap: 8px; }
 .opcion { text-align: left; justify-content: flex-start; font-weight: 500; }
 .opcion.correcta { background: var(--bien-fondo); border-color: var(--bien); color: var(--bien); }
@@ -343,7 +381,6 @@ cg-board { border-radius: 4px; }
 .jugador { border: 0; border-radius: 16px; box-shadow: var(--sombra-chica); padding: 10px 14px; }
 .jugador.turno { box-shadow: 0 0 0 2px var(--acento), var(--sombra-chica); }
 .nota-jugada { border-left: 0; border-radius: var(--radio-chico); }
-.texto-leccion strong { color: var(--texto); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--resalte) 55%, transparent) 62%); }
 .coronacion-caja { border-radius: var(--radio); }
 .coronacion-pieza { border: 0; border-radius: 14px; }
 .kpi .cuadro-num { font-family: var(--fuente-titulos); letter-spacing: -0.02em; }
@@ -1085,7 +1122,7 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .zona:has(.zona-tablero .reloj) { --extra: 40px; }
 .zona:has(.zona-tablero > .jugador, .zona-tablero > .tarjeta-jugador) { --extra: 85px; }
 @media (max-width: 1280px) {
-  .zona { grid-template-columns: minmax(0, max(340px, calc(100vh - var(--margenes) - var(--cabecera) - var(--extra)))) minmax(300px, 330px); gap: 22px; }
+  .zona { grid-template-columns: minmax(0, max(340px, calc(100vh - var(--margenes) - var(--cabecera) - var(--extra)))) minmax(300px, 420px); gap: 22px; }
 }
 @media (max-width: 1000px) {
   .zona { grid-template-columns: 1fr; }
@@ -1107,3 +1144,6 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .grupo-glosario dd { margin: 0; color: var(--suave); line-height: 1.55; }
 .grupo-glosario .enlace-leccion { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--acento); font-weight: 600; font-size: 0.88rem; text-decoration: none; white-space: nowrap; }
 .grupo-glosario .enlace-leccion:hover { text-decoration: underline; }
+/* En los cuadros de respuesta la regla no lleva fondo propio: ya está dentro de un cuadro de color */
+.aviso-caja .txt-recuadro { background: none; padding: 0; color: inherit; }
+.aviso-caja .txt-recuadro .txt-etiqueta { color: inherit; opacity: 0.8; }
