@@ -62,12 +62,36 @@ function tipografica(blanca: string, negra: string) {
   };
 }
 
+/** Adornos planos para el juego "Pop-punk plano": cada pieza lleva su símbolo en la esquina, fuera de la silueta. */
+const ESTRELLA = 'M0 -4 L1.1 -1.3 L4 -1.2 L1.7 0.6 L2.5 3.5 L0 1.8 L-2.5 3.5 L-1.7 0.6 L-4 -1.2 L-1.1 -1.3Z';
+const DESTELLO = 'M0 -4 C0.4 -1 1 -0.4 4 0 C1 0.4 0.4 1 0 4 C-0.4 1 -1 0.4 -4 0 C-1 -0.4 -0.4 -1 0 -4Z';
+const CORAZON = 'M0 3.4 C-5 -0.2 -3.2 -4.4 0 -1.8 C3.2 -4.4 5 -0.2 0 3.4Z';
+const MARIPOSA = 'M0 -2.6 L0 3 M0 0 C-1.5 -4.2 -5 -4.2 -4.4 -1 C-4 0.6 -1.6 0.6 0 0 C-1.8 1 -3.4 2.8 -2 3.6 C-0.9 4.1 -0.3 2 0 0 C1.6 0.6 4 0.6 4.4 -1 C5 -4.2 1.5 -4.2 0 0 C0.3 2 0.9 4.1 2 3.6 C3.4 2.8 1.8 1 0 0Z';
+const ADORNO: Record<string, string> = { pawn: ESTRELLA, knight: MARIPOSA, bishop: DESTELLO, rook: CORAZON, queen: MARIPOSA, king: ESTRELLA };
+
+function popPlano(clave: string) {
+  const w = clave[0] === 'w';
+  const rol = clave.slice(1);
+  // Algunas piezas negras de cburnett no declaran relleno (negro por defecto): se lo damos con un <g>.
+  const base = recolor('#fbf6ff', '#3d2459', '#3d2459', '#e6d6ff')(clave).replace(/(<svg[^>]*>)/, '$1<g fill="#3d2459">');
+  const color = w ? '#b48ae6' : '#7d4fc0';
+  const forma = (d: string, x: number, y: number, s: number) =>
+    `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="${color}" stroke="#3d2459" stroke-width="${0.9 / s}" stroke-linejoin="round"/>`;
+  // La dama ocupa todo el ancho de arriba con su corona: sus adornos van abajo, a los costados de la base.
+  const adorno =
+    rol === 'queen'
+      ? forma(ADORNO[rol], 40.5, 38, 1.05) + forma(DESTELLO, 4.5, 38, 0.6)
+      : forma(ADORNO[rol], 38.5, 7, 1.15) + forma(DESTELLO, 6.5, 12, 0.6);
+  return base.replace(/<\/svg>\s*$/, `</g>${adorno}</svg>`);
+}
+
 export const PIEZAS: SkinPiezas[] = [
   { id: 'cburnett', nombre: 'Clásicas', svg: (k) => CBURNETT[k], credito: 'cburnett — Colin M.L. Burnett, GPLv2+ (vía chessground de Lichess)' },
   { id: 'marfil', nombre: 'Marfil y ébano', svg: recolor('#fbf6ea', '#2b2622', '#3a2f25', '#e8dcc6'), credito: 'Recoloreo de cburnett' },
   { id: 'rosa', nombre: 'Rosas', svg: recolor('#fffafc', '#9b4d6e', '#6b3550', '#ffe3ee'), credito: 'Recoloreo de cburnett' },
   { id: 'lila', nombre: 'Lilas', svg: recolor('#fdfbff', '#4f3380', '#3c2a5e', '#e8dcff'), credito: 'Recoloreo de cburnett' },
   { id: 'azul', nombre: 'Azul marino', svg: recolor('#f7fbff', '#1f3b5c', '#1f3b5c', '#dbe9f7'), credito: 'Recoloreo de cburnett' },
+  { id: 'poppunk-plano', nombre: 'Pop-punk plano', svg: popPlano, credito: 'Recoloreo de cburnett con estrellas, corazones y mariposas propias' },
   { id: 'tipo', nombre: 'Tipográficas', svg: tipografica('#ffffff', '#1b1b1b'), credito: 'Figuras Unicode de la fuente del sistema' },
 ];
 
@@ -125,18 +149,26 @@ export interface JuegoExtra {
 
 let extras: Promise<JuegoExtra[]> | null = null;
 
-/** Lee public/piezas/indice.json si existe (si no, no hay extras). */
+/** Juegos hechos para esta app (no los baja tools/piezas-lichess.mjs). Viven en public/piezas/<id>/ como webp. */
+export const PROPIOS: JuegoExtra[] = [
+  { id: 'poppunk', nombre: 'Pop-punk lila', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
+  { id: 'poppunk-fantasia', nombre: 'Pop-punk fantasía', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
+  { id: 'poppunk-clasicas', nombre: 'Pop-punk clásicas', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
+];
+
+/** Lee public/piezas/indice.json si existe y le suma los juegos propios. */
 export function cargarPiezasExtra(): Promise<JuegoExtra[]> {
   extras ??= fetch(new URL('piezas/indice.json', document.baseURI).href)
     .then((r) => (r.ok ? r.json() : []))
-    .catch(() => []);
+    .catch(() => [])
+    .then((lista: JuegoExtra[]) => [...PROPIOS, ...lista]);
   return extras;
 }
 
 /** URL de una pieza de un juego extra: clave "w"/"b" + rol (pawn, knight…). */
 export function urlPiezaExtra(id: string, clave: string) {
   const letra = { pawn: 'P', knight: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K' }[clave.slice(1)];
-  const extension = id === 'monarchy' ? 'webp' : 'svg';
+  const extension = id === 'monarchy' || PROPIOS.some((p) => p.id === id) ? 'webp' : 'svg';
   return `url("${new URL(`piezas/${id}/${clave[0]}${letra}.${extension}`, document.baseURI).href}")`;
 }
 

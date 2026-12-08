@@ -1,7 +1,7 @@
 // Ajustes: estilo de la app, tablero, piezas, opciones y copia de seguridad del progreso.
 import { useEffect, useRef, useState } from 'react';
 import { cambiarProgreso, exportarProgreso, importarProgreso, borrarProgreso, useProgreso, type Ajustes as TipoAjustes } from '../store/progreso';
-import { PIEZAS, TABLEROS, buscarTablero, cargarPiezasExtra, urlPieza, urlPiezaExtra, urlTablero, type JuegoExtra } from '../chess/skins';
+import { PIEZAS, PROPIOS, TABLEROS, buscarTablero, cargarPiezasExtra, urlPieza, urlPiezaExtra, urlTablero, type JuegoExtra } from '../chess/skins';
 import { Sticker } from '../components/Adornos';
 import Icono from '../components/Icono';
 
@@ -232,13 +232,14 @@ export default function Ajustes() {
             <li>Tablero: chessground de Lichess (GPLv3). Reglas: chess.js (BSD-2).</li>
             <li>Puzzles y nombres de aperturas: bases públicas de Lichess (CC0).</li>
             <li>{PIEZAS[0].credito}. Las demás piezas propias son recoloreos o tipográficas.</li>
-            {extras.length > 0 && (
+            {extras.length > PROPIOS.length && (
               <li>
                 Piezas de Lichess (lichess-org/lila):{' '}
-                {extras.map((x) => `${x.nombre} — ${x.autor} (${x.licencia})`).join('; ')}. Mono usa tonos adaptados para distinguir los bandos.{' '}
+                {extras.filter((x) => !PROPIOS.some((p) => p.id === x.id)).map((x) => `${x.nombre} — ${x.autor} (${x.licencia})`).join('; ')}. Mono usa tonos adaptados para distinguir los bandos.{' '}
                 <a href="piezas/CREDITOS.md">Créditos originales y enlaces a las licencias</a>.
               </li>
             )}
+            <li>Piezas {PROPIOS.map((p) => p.nombre).join(', ')}: diseño original hecho para esta app con Google Flow.</li>
             <li>Tableros, stickers y contenido del curso: hechos para esta app. Las piezas y tableros de chess.com son de ellos y no se usan acá.</li>
           </ul>
         </details>
