@@ -116,6 +116,22 @@ La carpeta `datos-crudos/` no se sube al repo porque es muy pesada. Hay que desc
 
 ## Problemas comunes
 
+- **`la ejecución de scripts está deshabilitada en este sistema` (PowerShell en Windows):** Windows bloquea el script `npm.ps1`. Escribí `npm.cmd` en lugar de `npm`; hace lo mismo y no cambia ninguna configuración:
+
+  ```powershell
+  npm.cmd install
+  ```
+
+  ```powershell
+  npm.cmd run dev
+  ```
+
+  Si preferís que `npm` funcione normal en PowerShell, corré esto una sola vez (solo afecta a tu usuario):
+
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  ```
+
 - **`npm` o `node` no se reconoce:** Node.js no quedó instalado o falta reiniciar la terminal. Cerrala, abrila de nuevo y probá `node -v`.
 - **`Port 5199 is already in use`:** la app ya está abierta en otra terminal. Usá esa, o cerrala con `Ctrl + C`.
 - **La página queda en blanco después de actualizar:** cerrá la app con `Ctrl + C`, corré `npm install` y abrila de nuevo con `npm run dev`.

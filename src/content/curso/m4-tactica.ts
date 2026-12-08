@@ -61,7 +61,7 @@ export const tactica: Modulo = {
           formas: ['Rc7e8', 'Rc7a6'],
         },
         { tipo: 'jugada', texto: 'Horquilla de caballo: atacá rey y dama a la vez.', fen: '4k3/8/q7/1N6/8/8/8/4K3 w - - 0 1', solucion: ['Nc7+'], explicacion: 'Jaque y ataque a la dama. El rey sale y te comés la dama.' },
-        { tipo: 'jugada', texto: 'Horquilla de **peón**: el peón vale 1, los caballos 3 cada uno.', fen: '4k3/8/2n1n3/8/3P4/8/8/4K3 w - - 0 1', solucion: ['d5'], explicacion: 'Un peón atacando dos piezas es letal: ganás una pieza seguro.' },
+        { tipo: 'jugada', texto: 'Horquilla de **peón**: el peón vale 1, los caballos 3 cada uno.', fen: '4k3/pp4pp/2n1n3/8/3P4/8/PPN2BPP/4K3 w - - 0 1', solucion: ['d5'], explicacion: 'Un peón atacando dos piezas es letal: ganás una pieza seguro.' },
         { tipo: 'jugada', texto: 'Horquilla de **dama**: buscá un jaque que además ataque la torre.', fen: 'r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', solucion: ['Qd5+', 'Kh8|Kf8', 'Qxa8+'], explicacion: 'La dama da jaque por la diagonal y al mismo tiempo apunta a a8.' },
         {
           tipo: 'jugada',

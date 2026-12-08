@@ -2,6 +2,8 @@
 //   npm run validar            → reglas (jugadas legales, FEN, soluciones) — rápido
 //   npm run validar -- --motor → además revisa con Stockfish que las soluciones sean buenas
 //   npm run validar -- --motor --solo=aperturas   (o =curso / =finales)
+//   npm run validar -- --motor --modulo=m8,m9      → solo esos módulos del curso
+//   Con --motor también avisa si otra jugada es casi igual de buena (ejercicio con dos respuestas).
 // Sale con código 1 si encuentra errores (los "avisos" no cortan).
 import { createServer } from 'vite';
 import { spawn } from 'node:child_process';
@@ -10,6 +12,7 @@ import { Chess } from 'chess.js';
 
 const conMotor = process.argv.includes('--motor');
 const solo = (process.argv.find((a) => a.startsWith('--solo=')) ?? '').slice(7);
+const soloModulos = (process.argv.find((a) => a.startsWith('--modulo=')) ?? '').slice(9).split(',').filter(Boolean);
 const errores = [];
 const avisos = [];
 const err = (donde, msg) => errores.push(`✗ ${donde}: ${msg}`);
@@ -66,6 +69,21 @@ class Motor {
       }
     });
     return { ...(ultimo ?? { cp: 0 }), mejor: fin.split(' ')[1] };
+  }
+  /** Las n mejores jugadas (UCI) con su evaluación para el que mueve. */
+  async variantes(fen, profundidad = 16, n = 2) {
+    const lineas = [];
+    this.p.stdin.write(`setoption name MultiPV value ${n}\n`);
+    this.p.stdin.write(`position fen ${fen}\n`);
+    await this.esperar(`go depth ${profundidad}`, (l) => l.startsWith('bestmove'), (l) => {
+      if (!l.startsWith('info') || !l.includes(' score ') || l.includes('bound') || !l.includes(' pv ')) return;
+      const t = l.split(' ');
+      const k = +(t[t.indexOf('multipv') + 1] || 1);
+      const i = t.indexOf('score');
+      lineas[k - 1] = { ...(t[i + 1] === 'cp' ? { cp: +t[i + 2] } : { mate: +t[i + 2] }), uci: t[t.indexOf('pv') + 1] };
+    });
+    this.p.stdin.write('setoption name MultiPV value 1\n');
+    return lineas.filter(Boolean);
   }
   cerrar() {
     this.p.stdin.write('quit\n');
@@ -195,6 +213,7 @@ if (!solo || solo === 'curso') {
     for (const l of m.lecciones) {
       if (ids.has(l.id)) err(l.id, 'id de lección repetido');
       ids.add(l.id);
+      if (soloModulos.length && !soloModulos.includes(m.id)) continue;
       for (const [i, p] of l.pasos.entries()) {
         const donde = `${m.id}/${l.id} paso ${i + 1} (${p.tipo})`;
         if ('fen' in p && p.fen && !fenSintaxis(p.fen)) err(donde, `FEN mal escrito: ${p.fen}`);
@@ -234,6 +253,17 @@ if (!solo || solo === 'curso') {
               const esMate = c.isCheckmate();
               if (!esMate && perdida > 120 && !(valor(mejor) > 5000 && -valor(despues) > 5000))
                 err(donde, `"${mov.san}" pierde ${perdida}cp frente a la mejor (${mejor.mejor}, ${JSON.stringify({ cp: mejor.cp, mate: mejor.mate })})`);
+              // ¿Hay otra jugada casi igual de buena que el alumno podría elegir y que no está aceptada?
+              const vs = await motor.variantes(antes, 16, 2);
+              const aceptadas = alts.map((a) => a.replace(/[+#]/g, ''));
+              const mejorV = valor(vs[0] ?? mejor);
+              for (const v of vs) {
+                const otra = new Chess(antes).move({ from: v.uci.slice(0, 2), to: v.uci.slice(2, 4), promotion: v.uci[4] });
+                if (!otra || aceptadas.includes(otra.san.replace(/[+#]/g, '')) || alts.includes('#')) continue;
+                // Igual de buena: mate igual de rápido, o menos de 70cp de diferencia sin quedar perdido.
+                const igual = mejorV > 5000 ? valor(v) >= mejorV : mejorV - valor(v) < 70 && valor(v) > -100;
+                if (igual) avisar(donde, `"${otra.san}" es casi igual de buena que "${mov.san}" (${JSON.stringify(vs.map((x) => x.cp ?? 'M' + x.mate))}): aceptala con | o cambiá la posición`);
+              }
             }
           }
           const ultima = p.solucion[p.solucion.length - 1];

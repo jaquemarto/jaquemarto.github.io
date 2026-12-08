@@ -7,8 +7,22 @@ import { tactica } from './m4-tactica';
 import { finales } from './m5-finales';
 import { estrategia } from './m6-estrategia';
 import { pensar } from './m7-pensar';
+import { peonesPiezas } from './m8-peones-piezas';
+import { atacar } from './m9-atacar';
+import { defender } from './m10-defender';
+import { convertir } from './m11-convertir';
+import { planes } from './m12-planes';
+import { LECCIONES_EXTRA, PASOS_EXTRA } from './extras';
 
-export const MODULOS: Modulo[] = [fundamentos, mates, principiosApertura, tactica, finales, estrategia, pensar];
+/** Suma a un módulo existente las lecciones y los ejemplos nuevos de extras.ts. */
+function ampliar(m: Modulo): Modulo {
+  const lecciones = [...m.lecciones, ...(LECCIONES_EXTRA[m.id] ?? [])].map((l) =>
+    PASOS_EXTRA[l.id] ? { ...l, pasos: [...l.pasos, ...PASOS_EXTRA[l.id]] } : l,
+  );
+  return { ...m, lecciones };
+}
+
+export const MODULOS: Modulo[] = [fundamentos, mates, principiosApertura, tactica, finales, estrategia, peonesPiezas, atacar, defender, convertir, planes, { ...pensar, titulo: '12. Cómo pensar y cómo mejorar' }].map(ampliar);
 
 export const TODAS_LAS_LECCIONES: { leccion: Leccion; modulo: Modulo }[] = MODULOS.flatMap((modulo) =>
   modulo.lecciones.map((leccion) => ({ leccion, modulo })),

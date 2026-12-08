@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 export type NombreIcono =
   | 'hoy' | 'curso' | 'aperturas' | 'tactica' | 'finales' | 'jugar' | 'dos' | 'analisis' | 'enciclopedia' | 'ajustes'
   | 'buscar' | 'racha' | 'pista' | 'objetivo' | 'bandera' | 'deshacer' | 'girar' | 'check' | 'flecha' | 'mas'
-  | 'trofeo' | 'reloj' | 'estrella' | 'calendario' | 'repaso' | 'puntos' | 'cerrar' | 'tablas' | 'izquierda' | 'derecha' | 'lapiz' | 'caballo' | 'logo' | 'musica' | 'play' | 'pausa' | 'siguiente' | 'anterior' | 'volumen' | 'basura' | 'mezclar';
+  | 'trofeo' | 'reloj' | 'estrella' | 'calendario' | 'repaso' | 'puntos' | 'cerrar' | 'tablas' | 'izquierda' | 'derecha' | 'lapiz' | 'caballo' | 'logo' | 'musica' | 'play' | 'pausa' | 'siguiente' | 'anterior' | 'volumen' | 'basura' | 'mezclar' | 'glosario';
 
 // Cada ícono es una lista de trazos "d" (y círculos como "c:cx,cy,r").
 const TRAZOS: Record<NombreIcono, string[]> = {
@@ -20,6 +20,7 @@ const TRAZOS: Record<NombreIcono, string[]> = {
   enciclopedia: ['M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z', 'M5 18a2 2 0 0 1 2-2h11', 'M9 8.5h5'],
   ajustes: ['M4 7.5h8.5', 'M16.5 7.5H20', 'c:14.5,7.5,2', 'M4 16.5h3', 'M11 16.5h9', 'c:9,16.5,2'],
   buscar: ['c:11,11,6.5', 'M16 16l4.5 4.5'],
+  glosario: ['M3.5 18.5 8 6l4.5 12.5', 'M5.3 14h5.4', 'M15 9h5.5', 'M15 13h5.5', 'M15 17h5.5'],
   racha: ['M12 21c-3.6 0-6-2.4-6-5.6 0-3.3 2.6-4.7 3.4-8 1.6 1 2.4 2.4 2.6 3.8 1-1.3 1.4-3 1.2-5.2 3.2 2 4.8 5.6 4.8 9.4 0 3.2-2.4 5.6-6 5.6z'],
   pista: ['M9 17.5h6', 'M10 20.5h4', 'M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.8.6 1.3 1.6 1.3 2.6h4c0-1 .5-2 1.3-2.6A5.5 5.5 0 0 0 12 3.5z'],
   objetivo: ['c:12,12,8.5', 'c:12,12,4.8', 'c:12,12,1.2'],

@@ -17,6 +17,7 @@ import PracticaCatalogo from './pages/PracticaCatalogo';
 import Enciclopedia from './pages/Enciclopedia';
 import Ajustes from './pages/Ajustes';
 import DosJugadores from './pages/DosJugadores';
+import Glosario from './pages/Glosario';
 
 // Menú lateral: grupos de íconos (con nombre visible al pasar el mouse).
 const MENU: { ruta: string; ico: NombreIcono; nombre: string }[][] = [
@@ -32,6 +33,7 @@ const MENU: { ruta: string; ico: NombreIcono; nombre: string }[][] = [
     { ruta: 'dos', ico: 'dos', nombre: 'Dos jugadores' },
     { ruta: 'analisis', ico: 'analisis', nombre: 'Análisis' },
     { ruta: 'enciclopedia', ico: 'enciclopedia', nombre: 'Enciclopedia' },
+    { ruta: 'glosario', ico: 'glosario', nombre: 'Glosario' },
   ],
 ];
 
@@ -75,6 +77,9 @@ export default function App() {
       break;
     case 'enciclopedia':
       pagina = <Enciclopedia />;
+      break;
+    case 'glosario':
+      pagina = <Glosario />;
       break;
     case 'ajustes':
       pagina = <Ajustes />;
