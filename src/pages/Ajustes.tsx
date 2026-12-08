@@ -4,6 +4,10 @@ import { cambiarProgreso, exportarProgreso, importarProgreso, borrarProgreso, us
 import { PIEZAS, PROPIOS, TABLEROS, buscarTablero, cargarPiezasExtra, urlPieza, urlPiezaExtra, urlTablero, type JuegoExtra } from '../chess/skins';
 import { Sticker } from '../components/Adornos';
 import Icono from '../components/Icono';
+import Tablero from '../chess/Board';
+import { Chess } from 'chess.js';
+
+const INICIO = new Chess().fen();
 
 function cambiar(f: (a: TipoAjustes) => void) {
   cambiarProgreso((p) => f(p.ajustes));
@@ -29,6 +33,18 @@ export default function Ajustes() {
   const [mensaje, setMensaje] = useState('');
   const fondoPiezas = urlTablero(buscarTablero(a.tablero), 2);
   const [extras, setExtras] = useState<JuegoExtra[]>([]);
+  // Tablero de prueba: muestra las piezas elegidas y se puede mover para verlas en juego.
+  const [fenPrueba, setFenPrueba] = useState(INICIO);
+  const [revPrueba, setRevPrueba] = useState(0);
+  function moverPrueba(desde: string, hasta: string, corona?: string) {
+    const j = new Chess(fenPrueba);
+    try {
+      j.move({ from: desde, to: hasta, promotion: corona ?? 'q' });
+      setFenPrueba(j.fen());
+    } catch {
+      setRevPrueba((r) => r + 1);
+    }
+  }
   useEffect(() => {
     cargarPiezasExtra().then(setExtras);
   }, []);
@@ -120,6 +136,17 @@ export default function Ajustes() {
           <header>
             <h2>Tablero y piezas</h2>
           </header>
+          <div className="skins-con-prueba">
+          <aside className="skins-prueba">
+            <Tablero fen={fenPrueba} mueve="both" alMover={moverPrueba} rev={revPrueba} />
+            <div className="fila" style={{ justifyContent: 'space-between', gap: 8, marginTop: 8 }}>
+              <span className="suave chico">Probá las piezas moviéndolas.</span>
+              <button className="boton" onClick={() => { setFenPrueba(INICIO); setRevPrueba((r) => r + 1); }}>
+                Reiniciar
+              </button>
+            </div>
+          </aside>
+          <div className="skins-listas">
           <div className="selector-skin">
             <div className="selector-cabeza">
               Tablero <small>{nombreTablero}</small>
@@ -159,6 +186,8 @@ export default function Ajustes() {
                 </button>
               ))}
             </div>
+          </div>
+          </div>
           </div>
           {interruptor('Coordenadas', a.coordenadas, (v) => cambiar((x) => void (x.coordenadas = v)), 'Las letras a–h y los números 1–8 en el borde.')}
           {interruptor('Marcar el jaque', a.marcarJaque, (v) => cambiar((x) => void (x.marcarJaque = v)), 'Pinta la casilla del rey cuando está en jaque.')}

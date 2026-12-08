@@ -85,6 +85,42 @@ function popPlano(clave: string) {
   return base.replace(/<\/svg>\s*$/, `</g>${adorno}</svg>`);
 }
 
+/**
+ * Piezas cburnett con el relleno "intervenido": el cuerpo se pinta con un estampado o degradé (definido con id="e")
+ * y se mantiene la silueta clásica con su contorno.
+ */
+interface Estampa {
+  /** <pattern> o <linearGradient> con id="e". */
+  def: string;
+  contorno: string;
+  /** Color de las líneas claras de las piezas negras. */
+  detalle: string;
+}
+
+function estampada(blancas: Estampa, negras: Estampa) {
+  return (clave: string) => {
+    const w = clave[0] === 'w';
+    const e = w ? blancas : negras;
+    let s = CBURNETT[clave].replace(w ? /fill="#fff"/g : /fill="#000"/g, 'fill="url(#e)"').replace(/#000\b/g, e.contorno);
+    if (!w) s = s.replace(/#(fff|ececec)\b/g, e.detalle);
+    // Lo que no declara relleno es negro por defecto: en las negras es cuerpo, en las blancas es contorno.
+    return s.replace(/(<svg[^>]*>)/, `$1<defs>${e.def}</defs><g fill="${w ? e.contorno : 'url(#e)'}">`).replace(/<\/svg>\s*$/, '</g></svg>');
+  };
+}
+
+const trama = (tam: number, fondo: string, dibujo: string) =>
+  `<pattern id="e" width="${tam}" height="${tam}" patternUnits="userSpaceOnUse"><rect width="${tam}" height="${tam}" fill="${fondo}"/>${dibujo}</pattern>`;
+const en = (d: string, x: number, y: number, s: number, color: string, extra = '') =>
+  `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="${color}"${extra}/>`;
+
+const cuadrille = (fondo: string, banda: string, linea: string) =>
+  trama(10, fondo, `<rect width="10" height="4" fill="${banda}" opacity=".55"/><rect width="4" height="10" fill="${banda}" opacity=".55"/><path d="M0 7.5h10M7.5 0v10" stroke="${linea}" stroke-width=".6"/>`);
+const estrellitas = (fondo: string, color: string) => trama(11, fondo, en(ESTRELLA, 3, 3, 0.55, color) + en(ESTRELLA, 8.5, 8.5, 0.4, color) + en(DESTELLO, 8.5, 2.5, 0.3, color));
+const corazones = (fondo: string, color: string) => trama(10, fondo, en(CORAZON, 2.8, 2.8, 0.6, color) + en(CORAZON, 7.8, 7.8, 0.6, color));
+const mariposas = (fondo: string, color: string) => trama(12, fondo, en(MARIPOSA, 3.5, 3.5, 0.6, color) + en(MARIPOSA, 9.5, 9.5, 0.6, color));
+const degrade = (arriba: string, abajo: string) =>
+  `<linearGradient id="e" x1="0" y1="0" x2="0" y2="45" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="${arriba}"/><stop offset=".9" stop-color="${abajo}"/></linearGradient>`;
+
 export const PIEZAS: SkinPiezas[] = [
   { id: 'cburnett', nombre: 'Clásicas', svg: (k) => CBURNETT[k], credito: 'cburnett — Colin M.L. Burnett, GPLv2+ (vía chessground de Lichess)' },
   { id: 'marfil', nombre: 'Marfil y ébano', svg: recolor('#fbf6ea', '#2b2622', '#3a2f25', '#e8dcc6'), credito: 'Recoloreo de cburnett' },
@@ -92,6 +128,51 @@ export const PIEZAS: SkinPiezas[] = [
   { id: 'lila', nombre: 'Lilas', svg: recolor('#fdfbff', '#4f3380', '#3c2a5e', '#e8dcff'), credito: 'Recoloreo de cburnett' },
   { id: 'azul', nombre: 'Azul marino', svg: recolor('#f7fbff', '#1f3b5c', '#1f3b5c', '#dbe9f7'), credito: 'Recoloreo de cburnett' },
   { id: 'poppunk-plano', nombre: 'Pop-punk plano', svg: popPlano, credito: 'Recoloreo de cburnett con estrellas, corazones y mariposas propias' },
+  {
+    id: 'pp-cuadrille',
+    nombre: 'Pop-punk cuadrillé',
+    svg: estampada(
+      { def: cuadrille('#f7f0ff', '#c4a1ef', '#ff8cc6'), contorno: '#3d2459', detalle: '' },
+      { def: cuadrille('#3a2157', '#7a52b8', '#ff8cc6'), contorno: '#1f0f33', detalle: '#f0e4ff' },
+    ),
+    credito: 'Silueta cburnett con estampado propio',
+  },
+  {
+    id: 'pp-estrellas',
+    nombre: 'Pop-punk estrellitas',
+    svg: estampada(
+      { def: estrellitas('#fbf7ff', '#b58be8'), contorno: '#3d2459', detalle: '' },
+      { def: estrellitas('#2e1a47', '#c9a8ff'), contorno: '#1a0c2c', detalle: '#eadcff' },
+    ),
+    credito: 'Silueta cburnett con estampado propio',
+  },
+  {
+    id: 'pp-corazones',
+    nombre: 'Pop-punk corazones',
+    svg: estampada(
+      { def: corazones('#fff6fb', '#f7a6cf'), contorno: '#4a2142', detalle: '' },
+      { def: corazones('#4a1f45', '#e0699f'), contorno: '#2a0f27', detalle: '#ffe1f0' },
+    ),
+    credito: 'Silueta cburnett con estampado propio',
+  },
+  {
+    id: 'pp-mariposas',
+    nombre: 'Pop-punk mariposas',
+    svg: estampada(
+      { def: mariposas('#f6f0ff', '#a98ae0'), contorno: '#35235a', detalle: '' },
+      { def: mariposas('#2b2350', '#8f7fe0'), contorno: '#151033', detalle: '#e2dcff' },
+    ),
+    credito: 'Silueta cburnett con estampado propio',
+  },
+  {
+    id: 'pp-degrade',
+    nombre: 'Pop-punk degradé',
+    svg: estampada(
+      { def: degrade('#ffffff', '#e3c9ff'), contorno: '#3d2459', detalle: '' },
+      { def: degrade('#7a4fc0', '#2a1240'), contorno: '#1f0f33', detalle: '#f3e8ff' },
+    ),
+    credito: 'Silueta cburnett con degradé propio',
+  },
   { id: 'tipo', nombre: 'Tipográficas', svg: tipografica('#ffffff', '#1b1b1b'), credito: 'Figuras Unicode de la fuente del sistema' },
 ];
 
@@ -154,6 +235,7 @@ export const PROPIOS: JuegoExtra[] = [
   { id: 'poppunk', nombre: 'Pop-punk lila', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
   { id: 'poppunk-fantasia', nombre: 'Pop-punk fantasía', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
   { id: 'poppunk-clasicas', nombre: 'Pop-punk clásicas', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
+  { id: 'poppunk-ilustradas', nombre: 'Pop-punk ilustradas', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
 ];
 
 /** Lee public/piezas/indice.json si existe y le suma los juegos propios. */

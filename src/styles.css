@@ -1147,3 +1147,12 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 /* En los cuadros de respuesta la regla no lleva fondo propio: ya está dentro de un cuadro de color */
 .aviso-caja .txt-recuadro { background: none; padding: 0; color: inherit; }
 .aviso-caja .txt-recuadro .txt-etiqueta { color: inherit; opacity: 0.8; }
+
+/* Ajustes: tablero de prueba al lado de los selectores de tablero y piezas. */
+.skins-con-prueba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 44%); gap: 18px; align-items: start; }
+.skins-prueba { order: 2; position: sticky; top: 16px; padding: 10px 12px; }
+.skins-listas { order: 1; min-width: 0; }
+@media (max-width: 900px) {
+  .skins-con-prueba { grid-template-columns: minmax(0, 1fr); }
+  .skins-prueba { order: 0; position: static; max-width: 520px; width: 100%; justify-self: center; }
+}
