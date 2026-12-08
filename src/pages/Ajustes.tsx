@@ -132,7 +132,7 @@ export default function Ajustes() {
           </div>
         </section>
 
-        <section className="grupo-flujo">
+        <section className="grupo-flujo grupo-ancho">
           <header>
             <h2>Tablero y piezas</h2>
           </header>

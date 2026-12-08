@@ -38,6 +38,29 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
 - `node tools/consulta.mjs "fen:<FEN>|<jugadas>" <profundidad> <n>`: muestra las mejores líneas del motor.
 - Objetivo: 0 errores y 0 avisos.
 
+## Skins de tablero y piezas
+- **Todo está en `src/chess/skins.ts`.** `cssSkins()` arma el CSS global que usa chessground, así que cambiar de skin cambia todos los tableros de la app.
+  - `TABLEROS`: tableros dibujados como SVG (colores y texturas).
+  - `PIEZAS`: juegos en SVG hechos sobre las piezas cburnett (`piezas-base.ts`).
+    - `recolor()`: solo cambia colores.
+    - `estampada()`: rellena el cuerpo con una trama o degradé y conserva la silueta clásica. Las tramas son `cuadrille`, `estrellitas`, `corazones`, `mariposas`, `degrade` y `destellos`.
+    - `mezclada()`: un estampado distinto para cada pieza.
+    - `popPlano()`: agrega adornos al lado de la pieza.
+  - Juegos en imagen: viven en `public/piezas/<id>/{w,b}{P,N,B,R,Q,K}` y se eligen con el id `x:<id>`.
+    - Los de Lichess los baja `tools/piezas-lichess.mjs` y se listan en `public/piezas/indice.json`.
+    - Los propios (webp) se listan en `PROPIOS`, en `skins.ts`.
+- **Ajustes** (`src/pages/Ajustes.tsx`) tiene un tablero grande de prueba, al lado de los selectores, que cambia en vivo y se puede mover.
+- **Juegos "Pop-punk"**, inspirados en la estética de Olivia Rodrigo: lila y ciruela, mariposas, estrellas, corazones, cuadrillé y brillitos. Todo es diseño propio: nada de tapas de discos, logos, letras ni fotos.
+  - En imagen, hechos con Google Flow: `poppunk` (lila), `poppunk-fantasia`, `poppunk-clasicas` (Staunton nacaradas) y `poppunk-ilustradas` (dibujo plano con contorno).
+  - En SVG: `poppunk-plano`, `pp-cuadrille`, `pp-estrellas`, `pp-corazones`, `pp-mariposas`, `pp-degrade` y `pp-mezcla`.
+  - Regla del dueño: las piezas tienen que entenderse al jugar. El diseño va adentro de una silueta clásica; no se deforma la pieza.
+- **Cómo hacer un juego nuevo en imagen:**
+  1. En Google Flow (Nano Banana, formato 1:1), generar la pieza blanca sobre fondo verde chroma puro, sin sombra.
+  2. Sobre esa imagen, pedir las demás piezas con "Replace the X with…" para mantener el mismo estilo.
+  3. Hacer las negras recoloreando cada blanca a ciruela oscuro (#2a1838).
+  4. Recortar cada imagen con `python tools/recortar-pieza.py <crudo.jpg> public/piezas/<id>/wP.webp P` y borrar los `-prev.png`.
+  5. Sumar el juego a `PROPIOS` y a la línea de créditos de Ajustes.
+
 ## Reglas del dueño
 - El contenido inspirado en libros (por ejemplo "How to Win at Chess" de Levy Rozman) se escribe con explicaciones y ejemplos propios. No copiar texto ni ejemplos del libro.
 - No hacer commit ni push sin que el dueño lo pida.

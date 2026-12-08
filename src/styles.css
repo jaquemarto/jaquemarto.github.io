@@ -1148,11 +1148,14 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .aviso-caja .txt-recuadro { background: none; padding: 0; color: inherit; }
 .aviso-caja .txt-recuadro .txt-etiqueta { color: inherit; opacity: 0.8; }
 
-/* Ajustes: tablero de prueba al lado de los selectores de tablero y piezas. */
-.skins-con-prueba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 44%); gap: 18px; align-items: start; }
-.skins-prueba { order: 2; position: sticky; top: 16px; padding: 10px 12px; }
+/* Ajustes: tablero de prueba al lado de los selectores de tablero y piezas.
+   La sección se sale del ancho de la página para aprovechar la pantalla y que el tablero sea grande. */
+.grupo-ancho { width: min(1500px, calc(100vw - 150px)); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
+.skins-con-prueba { display: grid; grid-template-columns: minmax(400px, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: start; }
+.skins-prueba { order: 2; position: sticky; top: 16px; padding: 10px 12px; width: 100%; max-width: calc(100vh - 90px); justify-self: center; }
 .skins-listas { order: 1; min-width: 0; }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
+  .grupo-ancho { width: auto; left: auto; transform: none; }
   .skins-con-prueba { grid-template-columns: minmax(0, 1fr); }
-  .skins-prueba { order: 0; position: static; max-width: 520px; width: 100%; justify-self: center; }
+  .skins-prueba { order: 0; position: static; max-width: 560px; }
 }

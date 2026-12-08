@@ -121,6 +121,17 @@ const mariposas = (fondo: string, color: string) => trama(12, fondo, en(MARIPOSA
 const degrade = (arriba: string, abajo: string) =>
   `<linearGradient id="e" x1="0" y1="0" x2="0" y2="45" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="${arriba}"/><stop offset=".9" stop-color="${abajo}"/></linearGradient>`;
 
+const destellos = (fondo: string, color: string) =>
+  trama(9, fondo, en(DESTELLO, 2.5, 2.5, 0.5, color) + en(DESTELLO, 7, 6.5, 0.35, color) + `<circle cx="6.5" cy="2" r=".55" fill="${color}"/><circle cx="2" cy="7.5" r=".45" fill="${color}"/>`);
+
+/** Cada pieza con su propio estampado: [blancas, negras] por rol. */
+function mezclada(porRol: Record<string, [Estampa, Estampa]>) {
+  return (clave: string) => estampada(...porRol[clave.slice(1)])(clave);
+}
+
+const CLARO = { contorno: '#3d2459', detalle: '' };
+const OSCURO = { contorno: '#1f0f33', detalle: '#f0e4ff' };
+
 export const PIEZAS: SkinPiezas[] = [
   { id: 'cburnett', nombre: 'Clásicas', svg: (k) => CBURNETT[k], credito: 'cburnett — Colin M.L. Burnett, GPLv2+ (vía chessground de Lichess)' },
   { id: 'marfil', nombre: 'Marfil y ébano', svg: recolor('#fbf6ea', '#2b2622', '#3a2f25', '#e8dcc6'), credito: 'Recoloreo de cburnett' },
@@ -163,6 +174,20 @@ export const PIEZAS: SkinPiezas[] = [
       { def: mariposas('#2b2350', '#8f7fe0'), contorno: '#151033', detalle: '#e2dcff' },
     ),
     credito: 'Silueta cburnett con estampado propio',
+  },
+  {
+    id: 'pp-mezcla',
+    nombre: 'Pop-punk mezcla',
+    // Peón estrellitas, caballo mariposas, alfil degradé, torre cuadrillé, dama corazones y rey brillitos.
+    svg: mezclada({
+      pawn: [{ def: estrellitas('#fbf7ff', '#b58be8'), ...CLARO }, { def: estrellitas('#2e1a47', '#c9a8ff'), ...OSCURO }],
+      knight: [{ def: mariposas('#f6f0ff', '#a98ae0'), ...CLARO }, { def: mariposas('#2b2350', '#9a86ea'), ...OSCURO }],
+      bishop: [{ def: degrade('#ffffff', '#f3b9dc'), ...CLARO }, { def: degrade('#8a4fc4', '#2a1240'), ...OSCURO }],
+      rook: [{ def: cuadrille('#f7f0ff', '#c4a1ef', '#ff8cc6'), ...CLARO }, { def: cuadrille('#3a2157', '#7a52b8', '#ff8cc6'), ...OSCURO }],
+      queen: [{ def: corazones('#fff6fb', '#f7a6cf'), ...CLARO }, { def: corazones('#45204f', '#e0699f'), ...OSCURO }],
+      king: [{ def: destellos('#faf5ff', '#a77bdc'), ...CLARO }, { def: destellos('#2e1a47', '#d9c2ff'), ...OSCURO }],
+    }),
+    credito: 'Silueta cburnett con estampados propios, uno por pieza',
   },
   {
     id: 'pp-degrade',
