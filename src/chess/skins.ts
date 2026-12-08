@@ -1,0 +1,154 @@
+// Skins de tablero y de piezas. Los tableros se dibujan acá mismo como SVG (colores + texturas
+// generadas), así que no hace falta bajar imágenes. Las piezas salen del juego "cburnett" y se
+// recolorean; también hay un juego tipográfico que usa las figuras ♔♕♖ de la fuente del sistema.
+import { CBURNETT } from './piezas-base';
+
+export interface SkinTablero {
+  id: string;
+  nombre: string;
+  claro: string;
+  oscuro: string;
+  textura?: 'madera' | 'marmol' | 'corazones' | 'estrellas' | 'lino';
+  /** Color de la última jugada y la casilla elegida. */
+  marca?: string;
+}
+
+export const TABLEROS: SkinTablero[] = [
+  { id: 'verde', nombre: 'Verde', claro: '#ebecd0', oscuro: '#739552' },
+  { id: 'marron', nombre: 'Marrón', claro: '#f0d9b5', oscuro: '#b58863' },
+  { id: 'madera', nombre: 'Madera', claro: '#e9c999', oscuro: '#a5703f', textura: 'madera' },
+  { id: 'nogal', nombre: 'Nogal', claro: '#dcb688', oscuro: '#7a4a2b', textura: 'madera' },
+  { id: 'arena', nombre: 'Arena', claro: '#efe3c8', oscuro: '#c2a173', textura: 'lino' },
+  { id: 'marmol', nombre: 'Mármol', claro: '#f3f2ef', oscuro: '#a8a39a', textura: 'marmol' },
+  { id: 'azul', nombre: 'Azul', claro: '#dee3e6', oscuro: '#8ca2ad' },
+  { id: 'hielo', nombre: 'Hielo', claro: '#eaf0f6', oscuro: '#a7bdd3' },
+  { id: 'oceano', nombre: 'Océano', claro: '#d8e6f1', oscuro: '#5b87b2' },
+  { id: 'menta', nombre: 'Menta', claro: '#edf5ec', oscuro: '#86b399' },
+  { id: 'gris', nombre: 'Torneo', claro: '#e8e8e8', oscuro: '#9b9b9b' },
+  { id: 'noche', nombre: 'Noche', claro: '#a3a9b3', oscuro: '#4a5361' },
+  { id: 'coral', nombre: 'Coral', claro: '#f4e4d7', oscuro: '#d58d78' },
+  { id: 'purpura', nombre: 'Púrpura', claro: '#efeaf7', oscuro: '#8b77bd' },
+  { id: 'rosa', nombre: 'Rosa empolvado', claro: '#fbeef2', oscuro: '#dfa8bc', marca: 'rgba(255, 226, 120, 0.6)' },
+  { id: 'rosa-corazones', nombre: 'Rosa con corazones', claro: '#fdf1f5', oscuro: '#e6b1c5', textura: 'corazones', marca: 'rgba(255, 226, 120, 0.6)' },
+  { id: 'lila', nombre: 'Lila', claro: '#f1ebfa', oscuro: '#a38ad3', marca: 'rgba(255, 230, 140, 0.6)' },
+  { id: 'lila-brillos', nombre: 'Lila con brillitos', claro: '#f0e9fb', oscuro: '#9479cf', textura: 'estrellas', marca: 'rgba(255, 230, 140, 0.6)' },
+];
+
+export interface SkinPiezas {
+  id: string;
+  nombre: string;
+  /** SVG de cada pieza: clave "w"/"b" + pawn/knight/bishop/rook/queen/king. */
+  svg: (clave: string) => string;
+  credito: string;
+}
+
+/** Recolorea las piezas cburnett: relleno blanco, relleno negro y contorno. */
+function recolor(blanca: string, negra: string, contornoBlancas = '#000', detalleNegras = '#fff') {
+  return (clave: string) => {
+    const s = CBURNETT[clave];
+    if (clave[0] === 'w') return s.replace(/#fff\b/g, blanca).replace(/#000\b/g, contornoBlancas);
+    return s.replace(/#000\b/g, negra).replace(/#fff\b/g, detalleNegras).replace(/#ececec\b/g, detalleNegras);
+  };
+}
+
+const GLIFOS: Record<string, string> = { king: '♚', queen: '♛', rook: '♜', bishop: '♝', knight: '♞', pawn: '♟' };
+
+/** Piezas dibujadas con la fuente del sistema (♚♛♜…). */
+function tipografica(blanca: string, negra: string) {
+  return (clave: string) => {
+    const g = GLIFOS[clave.slice(1)] + '︎';
+    const w = clave[0] === 'w';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><text x="22.5" y="38.5" font-size="40" text-anchor="middle" font-family="'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols2','Arial Unicode MS',serif" fill="${w ? blanca : negra}" stroke="${w ? '#222' : negra}" stroke-width="${w ? 1.1 : 0.6}" stroke-linejoin="round">${g}</text></svg>`;
+  };
+}
+
+export const PIEZAS: SkinPiezas[] = [
+  { id: 'cburnett', nombre: 'Clásicas', svg: (k) => CBURNETT[k], credito: 'cburnett — Colin M.L. Burnett, GPLv2+ (vía chessground de Lichess)' },
+  { id: 'marfil', nombre: 'Marfil y ébano', svg: recolor('#fbf6ea', '#2b2622', '#3a2f25', '#e8dcc6'), credito: 'Recoloreo de cburnett' },
+  { id: 'rosa', nombre: 'Rosas', svg: recolor('#fffafc', '#9b4d6e', '#6b3550', '#ffe3ee'), credito: 'Recoloreo de cburnett' },
+  { id: 'lila', nombre: 'Lilas', svg: recolor('#fdfbff', '#4f3380', '#3c2a5e', '#e8dcff'), credito: 'Recoloreo de cburnett' },
+  { id: 'azul', nombre: 'Azul marino', svg: recolor('#f7fbff', '#1f3b5c', '#1f3b5c', '#dbe9f7'), credito: 'Recoloreo de cburnett' },
+  { id: 'tipo', nombre: 'Tipográficas', svg: tipografica('#ffffff', '#1b1b1b'), credito: 'Figuras Unicode de la fuente del sistema' },
+];
+
+const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+const url = (svg: string) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+
+/** SVG del tablero completo (8×8 casillas de 100 unidades). */
+export function svgTablero(t: SkinTablero, casillas = 8): string {
+  const lado = casillas * 100;
+  let oscuras = '';
+  for (let f = 0; f < casillas; f++) for (let c = 0; c < casillas; c++) if ((f + c) % 2 === 1) oscuras += `M${c * 100} ${f * 100}h100v100h-100z`;
+  let extra = '';
+  if (t.textura === 'madera')
+    extra = `<filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0025 0.09" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.13  0 0 0 0 0.03  0 0 0 0.55 -0.12"/></filter><rect width="${lado}" height="${lado}" filter="url(#f)"/>`;
+  if (t.textura === 'marmol')
+    extra = `<filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.006 0.012" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.3  0 0 0 0 0.3  -0.9 -0.9 -0.9 1.2 0"/></filter><rect width="${lado}" height="${lado}" filter="url(#f)" opacity="0.35"/>`;
+  if (t.textura === 'lino')
+    extra = `<filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2"/><feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.18 0"/></filter><rect width="${lado}" height="${lado}" filter="url(#f)"/>`;
+  if (t.textura === 'corazones' || t.textura === 'estrellas') {
+    const forma =
+      t.textura === 'corazones'
+        ? (x: number, y: number) => `<path transform="translate(${x} ${y}) scale(0.55)" d="M10 18 C-4 8 2 -2 10 4 C18 -2 24 8 10 18Z"/>`
+        : (x: number, y: number) => `<path transform="translate(${x} ${y}) scale(0.5)" d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z"/>`;
+    let figuras = '';
+    for (let f = 0; f < casillas; f++)
+      for (let c = 0; c < casillas; c++) if ((f + c) % 2 === 1 && (f * 3 + c) % 3 === 0) figuras += forma(c * 100 + 78, f * 100 + 8);
+    extra = `<g fill="#fff" opacity="0.45">${figuras}</g>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges"><rect width="${lado}" height="${lado}" fill="${t.claro}"/><path fill="${t.oscuro}" d="${oscuras}"/>${extra}</svg>`;
+}
+
+export function urlTablero(t: SkinTablero, casillas = 8) {
+  return url(svgTablero(t, casillas));
+}
+
+export function urlPieza(p: SkinPiezas, clave: string) {
+  return url(p.svg(clave));
+}
+
+export function buscarTablero(id: string): SkinTablero {
+  return TABLEROS.find((t) => t.id === id) ?? TABLEROS[0];
+}
+
+export function buscarPiezas(id: string): SkinPiezas {
+  return PIEZAS.find((p) => p.id === id) ?? PIEZAS[0];
+}
+
+// ---------- Juegos de piezas extra (descargados con tools/piezas-lichess.mjs) ----------
+export interface JuegoExtra {
+  id: string;
+  nombre: string;
+  autor: string;
+  licencia: string;
+}
+
+let extras: Promise<JuegoExtra[]> | null = null;
+
+/** Lee public/piezas/indice.json si existe (si no, no hay extras). */
+export function cargarPiezasExtra(): Promise<JuegoExtra[]> {
+  extras ??= fetch(new URL('piezas/indice.json', document.baseURI).href)
+    .then((r) => (r.ok ? r.json() : []))
+    .catch(() => []);
+  return extras;
+}
+
+/** URL de una pieza de un juego extra: clave "w"/"b" + rol (pawn, knight…). */
+export function urlPiezaExtra(id: string, clave: string) {
+  const letra = { pawn: 'P', knight: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K' }[clave.slice(1)];
+  const extension = id === 'monarchy' ? 'webp' : 'svg';
+  return `url("${new URL(`piezas/${id}/${clave[0]}${letra}.${extension}`, document.baseURI).href}")`;
+}
+
+/** CSS que aplica el tablero y las piezas elegidas a todos los tableros de la app. */
+export function cssSkins(tableroId: string, piezasId: string): string {
+  const t = buscarTablero(tableroId);
+  const extra = piezasId.startsWith('x:') ? piezasId.slice(2) : null;
+  const p = buscarPiezas(piezasId);
+  let css = `.tablero{--claro:${t.claro};--oscuro:${t.oscuro};--marca:${t.marca ?? 'rgba(255, 255, 51, 0.5)'}}\n`;
+  css += `.tablero cg-board{background-color:${t.oscuro};background-image:${urlTablero(t)}}\n`;
+  for (const c of ['white', 'black'])
+    for (const r of ROLES)
+      css += `.cg-wrap piece.${r}.${c},.pieza-img.${r}.${c}{background-image:${extra ? urlPiezaExtra(extra, c[0] + r) : urlPieza(p, c[0] + r)}}\n`;
+  return css;
+}

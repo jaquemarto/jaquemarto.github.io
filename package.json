@@ -1,0 +1,28 @@
+{
+  "name": "escuela-ajedrez",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Curso interactivo de ajedrez de cero: curso, aperturas con repaso espaciado, táctica, finales y partidas contra Stockfish.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validar": "node tools/validar.mjs",
+    "puzzles": "node tools/puzzles.mjs",
+    "aperturas": "node tools/aperturas.mjs"
+  },
+  "dependencies": {
+    "@lichess-org/chessground": "^10.5.0",
+    "chess.js": "^1.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.1"
+  }
+}

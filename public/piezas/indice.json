@@ -1,0 +1,194 @@
+[
+ {
+  "id": "merida",
+  "nombre": "Mérida",
+  "autor": "Armando H. Marroquín",
+  "licencia": "GPLv2+"
+ },
+ {
+  "id": "mono",
+  "nombre": "Mono",
+  "autor": "Thibault Duplessis y Colin M. L. Burnett",
+  "licencia": "GPLv2+"
+ },
+ {
+  "id": "chessnut",
+  "nombre": "Chessnut",
+  "autor": "Alexis Luengas",
+  "licencia": "Apache 2.0"
+ },
+ {
+  "id": "letter",
+  "nombre": "Letras",
+  "autor": "usolando",
+  "licencia": "AGPLv3+"
+ },
+ {
+  "id": "pirouetti",
+  "nombre": "Pirouetti",
+  "autor": "pirouetti",
+  "licencia": "AGPLv3+"
+ },
+ {
+  "id": "shapes",
+  "nombre": "Formas",
+  "autor": "flugsio",
+  "licencia": "CC BY-SA 4.0"
+ },
+ {
+  "id": "pixel",
+  "nombre": "Pixel",
+  "autor": "therealqtpi",
+  "licencia": "AGPLv3+"
+ },
+ {
+  "id": "rhosgfx",
+  "nombre": "RhosGFX",
+  "autor": "RhosGFX",
+  "licencia": "CC0"
+ },
+ {
+  "id": "fantasy",
+  "nombre": "Fantasía",
+  "autor": "Maurizio Monge",
+  "licencia": "MIT"
+ },
+ {
+  "id": "spatial",
+  "nombre": "Espacial",
+  "autor": "Maurizio Monge",
+  "licencia": "MIT"
+ },
+ {
+  "id": "celtic",
+  "nombre": "Celtas",
+  "autor": "Maurizio Monge",
+  "licencia": "MIT"
+ },
+ {
+  "id": "kiwen-suwi",
+  "nombre": "Kiwen suwi",
+  "autor": "neverRare",
+  "licencia": "CC BY 4.0"
+ },
+ {
+  "id": "mpchess",
+  "nombre": "MPChess",
+  "autor": "Maxime Chupin",
+  "licencia": "GPLv3+"
+ },
+ {
+  "id": "totoy",
+  "nombre": "Totoy",
+  "autor": "Kosal Sen",
+  "licencia": "CC BY 4.0"
+ },
+ {
+  "id": "papercut",
+  "nombre": "Papel",
+  "autor": "Nikolay Anzarov",
+  "licencia": "CC BY 4.0"
+ },
+ {
+  "id": "california",
+  "nombre": "California",
+  "autor": "Jerry S.",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "caliente",
+  "nombre": "Caliente",
+  "autor": "avi",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "maestro",
+  "nombre": "Maestro",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "fresca",
+  "nombre": "Fresca",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "cardinal",
+  "nombre": "Cardinal",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "icpieces",
+  "nombre": "IC",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "gioco",
+  "nombre": "Gioco",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "tatiana",
+  "nombre": "Tatiana",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "staunty",
+  "nombre": "Staunty",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "dubrovny",
+  "nombre": "Dubrovny",
+  "autor": "sadsnake1",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "anarcandy",
+  "nombre": "Anarcandy",
+  "autor": "caderek",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "cooke",
+  "nombre": "Cooke",
+  "autor": "fejfar",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "monarchy",
+  "nombre": "Monarquía",
+  "autor": "slither77",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "xkcd",
+  "nombre": "xkcd",
+  "autor": "Randall Munroe",
+  "licencia": "CC BY-NC-SA 2.5"
+ },
+ {
+  "id": "horsey",
+  "nombre": "Horsey",
+  "autor": "cham, michael1241",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "minimal-warmth",
+  "nombre": "Mínimas cálidas",
+  "autor": "blunder_reign",
+  "licencia": "CC BY-NC-SA 4.0"
+ },
+ {
+  "id": "chessboart",
+  "nombre": "ChessboArt",
+  "autor": "Michał Fudalej",
+  "licencia": "CC BY-NC-SA 4.0"
+ }
+]
