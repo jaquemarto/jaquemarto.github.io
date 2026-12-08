@@ -147,7 +147,7 @@ export const blancasOtras: CursoApertura = {
         {
           id: 'nimzowitsch',
           nombre: '1...Nc6 (Nimzowitsch)',
-          pgn: `1.e4 Nc6 2.Nf3 {Si juegan 2...e5, es nuestra Italiana.} d6 3.d4 Nf6 4.Nc3 Bg4 5.Be3 {Desarrollo, centro y enroque largo o corto.} e6 6.h3 Bh5 7.Bd3`,
+          pgn: `1.e4 Nc6 2.Nf3 {Si juegan 2...e5, es nuestra Italiana.} d6 3.d4 Nf6 4.Nc3 Bg4 5.Be3 {Desarrollo, centro y enroque largo o corto.} e6 6.h3 Bh5 7.d5 {Avanzamos con ganancia de tiempo: el caballo de c6 tiene que moverse y ganamos espacio en el centro.}`,
         },
         {
           id: 'owen',

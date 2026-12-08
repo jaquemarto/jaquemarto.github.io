@@ -251,10 +251,12 @@ if (!solo || solo === 'curso') {
               const despues = await motor.evaluar(c.fen(), 17);
               const perdida = valor(mejor) - -valor(despues);
               const esMate = c.isCheckmate();
-              if (!esMate && perdida > 120 && !(valor(mejor) > 5000 && -valor(despues) > 5000))
+              const esLaMejor = mov.from + mov.to + (mov.promotion ?? '') === mejor.mejor;
+              if (!esMate && !esLaMejor && perdida > 120 && !(valor(mejor) > 5000 && -valor(despues) > 5000))
                 err(donde, `"${mov.san}" pierde ${perdida}cp frente a la mejor (${mejor.mejor}, ${JSON.stringify({ cp: mejor.cp, mate: mejor.mate })})`);
               // ¿Hay otra jugada casi igual de buena que el alumno podría elegir y que no está aceptada?
-              const vs = await motor.variantes(antes, 16, 2);
+              // Los ejercicios guiados piden una jugada concreta: otras igual de buenas no son un problema.
+              const vs = p.guiada ? [] : await motor.variantes(antes, 16, 2);
               const aceptadas = alts.map((a) => a.replace(/[+#]/g, ''));
               const mejorV = valor(vs[0] ?? mejor);
               for (const v of vs) {

@@ -27,7 +27,7 @@ export const tactica: Modulo = {
           tipo: 'jugada',
           texto: 'Ganá el peón de d5. Pensá la secuencia completa de cambios.',
           fen: '3r2k1/5ppp/8/3p4/8/8/3R1PPP/3R2K1 w - - 0 1',
-          solucion: ['Rxd5', 'Rxd5', 'Rxd5'],
+          guiada: true, solucion: ['Rxd5', 'Rxd5', 'Rxd5'],
           explicacion: 'Dos atacantes contra un defensor: después de los cambios, te quedás con un peón de más.',
         },
         {
@@ -67,7 +67,7 @@ export const tactica: Modulo = {
           tipo: 'jugada',
           texto: 'En la apertura Italiana, las negras pueden "entregar" su caballo y recuperarlo con una horquilla de peón. Jugás con negras.',
           fen: desde('1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Nc3'),
-          solucion: ['Nxe4', 'Nxe4', 'd5'],
+          guiada: true, solucion: ['Nxe4', 'Nxe4', 'd5'],
           pista: 'Comé en e4; si te devuelven el caballo, un peón ataca dos piezas.',
           explicacion: 'El peón de d5 ataca al alfil de c4 y al caballo de e4: recuperás la pieza y te quedás con un buen centro.',
         },

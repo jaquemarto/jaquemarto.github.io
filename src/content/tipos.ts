@@ -27,6 +27,11 @@ export type Paso =
       explicacion?: string;
       formas?: string[];
       orientacion?: Color;
+      /**
+       * El texto pide una jugada concreta ("enrocá corto", "jugá 1.e4", "defendé desarrollando").
+       * Puede haber otras jugadas igual de buenas que no cumplen la consigna: el validador no las avisa.
+       */
+      guiada?: boolean;
     }
   /** Mover UNA pieza por el tablero para comer todas las estrellas (aprender cómo se mueve). */
   | {
