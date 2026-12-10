@@ -7,7 +7,7 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
 
 ## Nombre y logotipo
 - La app se llama **Jaque Marto** (juego con "jaque mate" y el apodo del dueño).
-- Logotipo solo con letras, en Bodoni Moda (OFL): *Jaque* en itálica y **Marto** en negrita. Los SVG están en `src/assets/logo/` (apilado, en línea y monograma JM) y se generan con `python tools/logo-jaque-marto.py`. El componente es `src/components/Logo.tsx` y el ícono de la pestaña, `public/favicon.svg`.
+- Logotipo: letra sin serifa, con la cruz del rey sobre la "t" y la "o" como tablerito de 2×2. Lo diseñó Google Flow (Nano Banana 3); la imagen original es `tools/logo-flow.png` y `python tools/vectorizar-logo.py` la pasa a SVG: `src/assets/logo/` (`linea`, `apilado` y `marca`) y `public/favicon.svg`. El componente es `src/components/Logo.tsx`.
 - Regla del dueño: el logo va monocromo (negro en temas claros, blanco en oscuros). Nunca azul y amarillo, sea el tema que sea.
 
 ## Cómo correrlo

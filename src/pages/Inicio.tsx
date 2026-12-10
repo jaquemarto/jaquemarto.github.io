@@ -1,5 +1,6 @@
 // "Hoy": panel con el entrenamiento del día, el calendario de días entrenados, el plan del día,
 // la meta de puzzles, el rating de táctica y el progreso general.
+import Logo from '../components/Logo';
 import { useState, type FormEvent } from 'react';
 import { TODAS_LAS_LECCIONES } from '../content/curso';
 import { FINALES } from '../content/finales';
@@ -101,6 +102,7 @@ export default function Inicio() {
     <div>
       <header className="hoy-cabecera">
         <div>
+          <Logo forma="linea" className="logo-inicio" />
           <h1>{nombre ? `Hola, ${nombre}!` : '¡Hola!'}</h1>
           <p>
             Mirá cómo viene tu entrenamiento · <span style={{ textTransform: 'capitalize' }}>{fecha}</span>

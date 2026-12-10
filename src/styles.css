@@ -90,9 +90,12 @@ button { font: inherit; }
 /* Logotipo "Jaque Marto" (src/components/Logo.tsx) */
 .logo { display: inline-block; line-height: 0; }
 .logo svg { display: block; width: 100%; height: auto; }
-.marca .logo { width: 78px; color: #141414; }
-:root[data-tema='oscuro'] .marca .logo { color: #fff; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema='claro']) .marca .logo { color: #fff; } }
+.marca .logo { width: 46px; }
+.logo-inicio { display: block; width: 230px; margin-bottom: 14px; }
+@media (max-width: 860px) { .logo-inicio { width: 190px; } }
+.marca .logo, .logo-inicio { color: #141414; }
+:root[data-tema='oscuro'] :is(.marca .logo, .logo-inicio) { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema='claro']) :is(.marca .logo, .logo-inicio) { color: #fff; } }
 .menu .grupo {
   display: flex; flex-direction: column; gap: 4px; padding: 6px;
   background: var(--panel); border-radius: 999px; box-shadow: var(--sombra-chica);

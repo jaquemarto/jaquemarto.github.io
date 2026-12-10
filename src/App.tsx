@@ -94,7 +94,7 @@ export default function App() {
       <style>{skins}</style>
       <nav className="menu" aria-label="Secciones">
         <a href="#/inicio" className="marca" aria-label="Jaque Marto: inicio">
-          <Logo />
+          <Logo forma="marca" />
         </a>
         {MENU.map((grupo, g) => (
           <div key={g} className="grupo">
