@@ -405,6 +405,14 @@ cg-board { border-radius: 4px; }
 .hoy-cabecera h1 { font-size: 3rem; margin: 0 0 4px; }
 .hoy-cabecera p { margin: 0; color: var(--suave); }
 .hoy-acciones { display: flex; gap: 10px; align-items: center; }
+/* Cuenta de Google (src/components/Cuenta.tsx) */
+.boton-google { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.boton-google:hover { background: #f6f7f8; }
+.fila-cuenta { display: flex; align-items: center; gap: 14px; padding: 8px 12px 10px; flex-wrap: wrap; }
+.fila-cuenta > span { display: flex; flex-direction: column; flex: 1; min-width: 160px; }
+.fila-cuenta small { color: var(--suave); font-size: 0.8rem; }
+.avatar-cuenta { border-radius: 50%; display: inline-grid; place-items: center; object-fit: cover; background: var(--oscura); color: var(--sobre-oscura); font-weight: 700; flex: none; }
+.menu .grupo a.enlace-avatar .avatar-cuenta { width: 32px; height: 32px; }
 .buscador-pildora {
   display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 999px; padding: 4px 6px 4px 16px;
   box-shadow: var(--sombra-chica); color: var(--suave); min-width: 260px;

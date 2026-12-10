@@ -1,5 +1,6 @@
 // Progreso del alumno. Se guarda en el navegador (localStorage) y se puede exportar/importar
-// como archivo JSON desde Ajustes, para pasarlo a otra computadora.
+// como archivo JSON desde Ajustes. Si la persona entra con su cuenta, src/store/nube.ts además
+// lo guarda en Firebase y lo junta con el de sus otros dispositivos (ver fusionarProgreso).
 import { useSyncExternalStore } from 'react';
 
 export interface TarjetaLinea {
@@ -117,14 +118,13 @@ export function cambiarProgreso(f: (p: Progreso) => void) {
   oyentes.forEach((o) => o());
 }
 
+export function suscribirProgreso(o: () => void) {
+  oyentes.add(o);
+  return () => void oyentes.delete(o);
+}
+
 export function useProgreso(): Progreso {
-  return useSyncExternalStore(
-    (o) => {
-      oyentes.add(o);
-      return () => oyentes.delete(o);
-    },
-    () => estado,
-  );
+  return useSyncExternalStore(suscribirProgreso, () => estado);
 }
 
 export function hoy(): string {
@@ -195,4 +195,60 @@ export function importarProgreso(texto: string) {
 
 export function borrarProgreso() {
   cambiarProgreso((x) => Object.assign(x, vacio()));
+}
+
+/** Normaliza un progreso leído de afuera (archivo o nube) con los campos que falten. */
+export function normalizarProgreso(p: Partial<Progreso>): Progreso {
+  const v = vacio();
+  return { ...v, ...p, puzzles: { ...v.puzzles, ...p.puzzles }, aperturasPlanes: p.aperturasPlanes ?? {}, ajustes: { ...v.ajustes, ...p.ajustes } } as Progreso;
+}
+
+/** ¿Tiene algo hecho? (para no pisar la nube con un progreso vacío). */
+export function tieneActividad(p: Progreso): boolean {
+  return (
+    Object.keys(p.lecciones).length > 0 ||
+    Object.keys(p.aperturas).length > 0 ||
+    Object.keys(p.finales).length > 0 ||
+    p.partidas.length > 0 ||
+    p.puzzles.resueltos + p.puzzles.fallados > 0
+  );
+}
+
+/**
+ * Junta dos progresos sin perder nada: une lecciones, finales y partidas, se queda con la
+ * tarjeta de apertura y los puzzles con más práctica y, por día, con el máximo de cada contador.
+ * Los ajustes son los de "a". Juntar dos veces lo mismo da el mismo resultado.
+ */
+export function fusionarProgreso(a: Progreso, b: Progreso): Progreso {
+  const r: Progreso = structuredClone(a);
+  for (const [k, v] of Object.entries(b.lecciones)) if (!r.lecciones[k] || v.fecha < r.lecciones[k].fecha) r.lecciones[k] = v;
+  for (const [k, v] of Object.entries(b.finales)) {
+    const x = r.finales[k];
+    r.finales[k] = x ? { fecha: x.fecha < v.fecha ? x.fecha : v.fecha, intentos: Math.max(x.intentos, v.intentos) } : v;
+  }
+  for (const [k, v] of Object.entries(b.aperturas)) {
+    const x = r.aperturas[k];
+    if (!x || v.aciertos + v.errores > x.aciertos + x.errores || (v.aciertos + v.errores === x.aciertos + x.errores && v.proxima > x.proxima)) r.aperturas[k] = v;
+  }
+  Object.assign(r.aperturasPlanes, b.aperturasPlanes);
+  const pa = r.puzzles, pb = b.puzzles;
+  const base = pb.resueltos + pb.fallados > pa.resueltos + pa.fallados ? pb : pa;
+  const historial = new Map([...pa.historial, ...pb.historial].map((h) => [h.id + h.fecha, h]));
+  r.puzzles = {
+    ...base,
+    vistos: [...new Set([...pa.vistos, ...pb.vistos])],
+    historial: [...historial.values()].sort((x, y) => (x.fecha < y.fecha ? 1 : -1)).slice(0, 300),
+  };
+  const partidas = new Map([...r.partidas, ...b.partidas].map((x) => [x.fecha + x.pgn, x]));
+  r.partidas = [...partidas.values()].sort((x, y) => (x.fecha < y.fecha ? 1 : -1)).slice(0, 60);
+  for (const [dia, v] of Object.entries(b.diario)) {
+    const x = (r.diario[dia] ??= { ...v });
+    for (const c of Object.keys(v) as (keyof Dia)[]) x[c] = Math.max(x[c] ?? 0, v[c] ?? 0);
+  }
+  return r;
+}
+
+/** Reemplaza el progreso entero (lo usa la nube después de juntar). */
+export function reemplazarProgreso(p: Progreso) {
+  cambiarProgreso((x) => Object.assign(x, p));
 }

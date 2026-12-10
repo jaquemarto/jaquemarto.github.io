@@ -1,4 +1,5 @@
 import Logo from './components/Logo';
+import { AvatarMenu } from './components/Cuenta';
 import { useEffect, useMemo } from 'react';
 import { cssSkins } from './chess/skins';
 import Icono, { type NombreIcono } from './components/Icono';
@@ -113,6 +114,7 @@ export default function App() {
           </div>
         ))}
         <div className="grupo grupo-pie">
+          <AvatarMenu />
           <Musica />
           <a href="#/ajustes" aria-label="Ajustes" data-nombre="Ajustes" className={seccion === 'ajustes' ? 'activo' : ''}>
             <Icono nombre="ajustes" />

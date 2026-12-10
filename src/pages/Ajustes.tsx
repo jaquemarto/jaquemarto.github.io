@@ -4,6 +4,7 @@ import { cambiarProgreso, exportarProgreso, importarProgreso, borrarProgreso, us
 import { PIEZAS, PROPIOS, TABLEROS, buscarTablero, cargarPiezasExtra, urlPieza, urlPiezaExtra, urlTablero, type JuegoExtra } from '../chess/skins';
 import { Sticker } from '../components/Adornos';
 import Icono from '../components/Icono';
+import { SeccionCuenta } from '../components/Cuenta';
 import Tablero from '../chess/Board';
 import { Chess } from 'chess.js';
 
@@ -206,6 +207,8 @@ export default function Ajustes() {
           </p>
         </section>
 
+        <SeccionCuenta />
+
         <section className="grupo-flujo">
           <header>
             <h2>Vos</h2>
@@ -236,7 +239,7 @@ export default function Ajustes() {
           <header>
             <div>
               <h2>Tu progreso</h2>
-              <p>Se guarda en este navegador. Exportalo para tener una copia o pasarlo a otra computadora.</p>
+              <p>Se guarda en este navegador (y en tu cuenta, si entraste). Exportalo para tener una copia en un archivo.</p>
             </div>
           </header>
           <div className="fila" style={{ padding: '4px 12px 8px' }}>

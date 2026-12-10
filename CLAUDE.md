@@ -10,6 +10,14 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
 - Logotipo: letra sin serifa, con la cruz del rey sobre la "t" y la "o" como tablerito de 2×2. Lo diseñó Google Flow (Nano Banana 3); la imagen original es `tools/logo-flow.png` y `python tools/vectorizar-logo.py` la pasa a SVG: `src/assets/logo/` (`linea`, `apilado` y `marca`) y `public/favicon.svg`. El componente es `src/components/Logo.tsx`.
 - Regla del dueño: el logo va monocromo (negro en temas claros, blanco en oscuros). Nunca azul y amarillo, sea el tema que sea.
 
+## Cuentas y guardado en la nube (Firebase, plan gratis)
+- Login con Google y progreso en Firestore, documento `usuarios/<uid>` con el progreso en JSON (`datos`).
+- `src/store/nube.ts`: sesión, fusión al entrar (`fusionarProgreso` en `progreso.ts`), subida 2 s después de cada cambio y escucha de otros dispositivos. Al cerrar sesión se borra el progreso local (queda en la cuenta).
+- `src/components/Cuenta.tsx`: botón "Entrar" en Inicio, sección "Tu cuenta" en Ajustes y avatar en el menú.
+- Configuración en `src/firebase-config.ts` (datos públicos por diseño). Si `apiKey` está vacío, no aparece nada y la app anda sin cuentas. Firebase se carga aparte, solo si está configurado.
+- Reglas de seguridad en `firestore.rules`: cada uno lee y escribe solo su documento. Se pegan en la consola de Firebase.
+- En Authentication > Settings > Authorized domains tiene que estar el dominio de GitHub Pages.
+
 ## Cómo correrlo
 - `npm install` y `npm run dev`. En PowerShell, si `npm` falla por la política de ejecución, usar `npm.cmd`.
 - `npm run build` debe compilar sin errores.

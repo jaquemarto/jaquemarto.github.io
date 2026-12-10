@@ -1,6 +1,7 @@
 // "Hoy": panel con el entrenamiento del día, el calendario de días entrenados, el plan del día,
 // la meta de puzzles, el rating de táctica y el progreso general.
 import Logo from '../components/Logo';
+import { BotonEntrar } from '../components/Cuenta';
 import { useState, type FormEvent } from 'react';
 import { TODAS_LAS_LECCIONES } from '../content/curso';
 import { FINALES } from '../content/finales';
@@ -113,6 +114,7 @@ export default function Inicio() {
             <Icono nombre="buscar" tam={17} />
             <input name="q" type="search" placeholder="Buscar una apertura…" aria-label="Buscar una apertura" />
           </form>
+          <BotonEntrar />
           <a className="boton primario" href="#/jugar">
             Jugar
           </a>
