@@ -5,6 +5,11 @@ Contexto para seguir trabajando en este proyecto desde cualquier computadora.
 ## Qué es
 Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, React 19 y TypeScript, usa chessground y chess.js, y tiene Stockfish en el navegador. Es para uso personal del dueño, todo en español rioplatense.
 
+## Nombre y logotipo
+- La app se llama **Jaque Marto** (juego con "jaque mate" y el apodo del dueño).
+- Logotipo solo con letras, en Bodoni Moda (OFL): *Jaque* en itálica y **Marto** en negrita. Los SVG están en `src/assets/logo/` (apilado, en línea y monograma JM) y se generan con `python tools/logo-jaque-marto.py`. El componente es `src/components/Logo.tsx` y el ícono de la pestaña, `public/favicon.svg`.
+- Regla del dueño: el logo va monocromo (negro en temas claros, blanco en oscuros). Nunca azul y amarillo, sea el tema que sea.
+
 ## Cómo correrlo
 - `npm install` y `npm run dev`. En PowerShell, si `npm` falla por la política de ejecución, usar `npm.cmd`.
 - `npm run build` debe compilar sin errores.
@@ -54,6 +59,11 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
   - En imagen, hechos con Google Flow: `poppunk` (lila), `poppunk-fantasia`, `poppunk-clasicas` (Staunton nacaradas) y `poppunk-ilustradas` (dibujo plano con contorno).
   - En SVG: `poppunk-plano`, `pp-cuadrille`, `pp-estrellas`, `pp-corazones`, `pp-mariposas`, `pp-degrade` y `pp-mezcla`.
   - Regla del dueño: las piezas tienen que entenderse al jugar. El diseño va adentro de una silueta clásica; no se deforma la pieza.
+- **Estilo "Van Gogh"** (`vangogh` en Ajustes): en modo claro es trigo, girasoles y almendro; en oscuro, "La noche estrellada".
+  - Variables y decoración: bloque `Estilo Van Gogh` al final de `src/styles.css`.
+  - Fondos pintados con Google Flow en `src/assets/vangogh/` (`almendro.webp` claro, `noche.webp` oscuro), con `background-size: cover`. Van solo en el fondo de la web; tarjetas, calendario y menú quedan lisos (pedido del dueño).
+  - Tableros `noche-estrellada`, `girasoles` y `almendro` (textura `pinceladas`) en `skins.ts`. Las piezas SVG con pinceladas se probaron y el dueño no las quiso; las piezas son `x:vangogh` (imagen hecha con Flow).
+  - Stickers `girasol`, `remolino` y `astro` en `Adornos.tsx`.
 - **Cómo hacer un juego nuevo en imagen:**
   1. En Google Flow (Nano Banana, formato 1:1), generar la pieza blanca sobre fondo verde chroma puro, sin sombra.
   2. Sobre esa imagen, pedir las demás piezas con "Replace the X with…" para mantener el mismo estilo.

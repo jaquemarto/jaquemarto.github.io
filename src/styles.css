@@ -85,8 +85,14 @@ button { font: inherit; }
 }
 .marca {
   display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--texto);
-  font-family: var(--fuente-titulos); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.01em; margin-bottom: 6px;
+  margin-bottom: 6px;
 }
+/* Logotipo "Jaque Marto" (src/components/Logo.tsx) */
+.logo { display: inline-block; line-height: 0; }
+.logo svg { display: block; width: 100%; height: auto; }
+.marca .logo { width: 78px; color: #141414; }
+:root[data-tema='oscuro'] .marca .logo { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema='claro']) .marca .logo { color: #fff; } }
 .menu .grupo {
   display: flex; flex-direction: column; gap: 4px; padding: 6px;
   background: var(--panel); border-radius: 999px; box-shadow: var(--sombra-chica);
@@ -817,7 +823,7 @@ a.seguir-curso:hover { transform: translateY(-1px); }
 .avance-curso b { color: var(--texto); }
 
 /* Curso: el camino de módulos */
-.camino { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
+ol.camino { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
 .paso-camino { position: relative; border-radius: var(--radio); background: var(--panel); box-shadow: var(--sombra-chica); }
 .paso-camino:not(:last-child)::after {
   content: ''; position: absolute; left: 41px; top: 100%; height: 10px; width: 2px; background: var(--borde);
@@ -1159,3 +1165,93 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
   .skins-con-prueba { grid-template-columns: minmax(0, 1fr); }
   .skins-prueba { order: 0; position: static; max-width: 560px; }
 }
+
+/* ---------- Estilo Van Gogh ----------
+   Claro: "Los girasoles" y "Almendro en flor" (crema, trigo, ocre, celeste). Oscuro: "La noche estrellada"
+   (azul de Prusia, cobalto y amarillo cromo). Los fondos son pinturas hechas con Google Flow (src/assets/vangogh/*.webp) y van solo en el fondo
+   de la web; el tablero tiene sus propias pinceladas (skins.ts). Tarjetas, calendario y menú quedan lisos. */
+:root[data-estilo='vangogh'] {
+  --fondo: #e7dcbf; --cascara: #f6efdc; --panel: #fffcf4; --panel-2: #f5edd7; --borde: #e7dab8;
+  --texto: #1c2744; --suave: #6b6656; --acento: #24478c; --acento-2: #2f58a6; --sobre-acento: #ffffff;
+  --resalte: #f1c232; --resalte-2: #e8894a; --caqui: #efd98f; --oscura: #172552; --sobre-oscura: #f7f0da;
+  --bien: #3f7a3a; --bien-fondo: #e4f0dc; --mal: #b8412e; --mal-fondo: #f9e2da; --aviso: #8c5f00; --aviso-fondo: #fbefc9;
+  --sticker-relleno: #f8dc6a; --sticker-trazo: #24478c;
+  --sombra: 0 1px 2px rgba(60, 45, 10, 0.05), 0 10px 28px rgba(80, 60, 15, 0.08);
+  --sombra-chica: 0 1px 2px rgba(60, 45, 10, 0.06), 0 3px 10px rgba(80, 60, 15, 0.06);
+  --fuente-titulos: 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
+}
+:root[data-estilo='vangogh'][data-tema='oscuro'] {
+  --fondo: #070d20; --cascara: #0e1834; --panel: #15234a; --panel-2: #1d2e5c; --borde: #2a3f73; --texto: #f6efd8; --suave: #a9b3cf;
+  --acento: #f2c94c; --acento-2: #ffd96a; --sobre-acento: #14213d; --resalte: #f2c94c; --resalte-2: #8fbcd9; --caqui: #1b2c5e; --oscura: #0a1330;
+  --sticker-relleno: #f2c94c; --sticker-trazo: #f6efd8;
+  --bien: #8cc97a; --bien-fondo: #1d3524; --mal: #f0907e; --mal-fondo: #3f2224; --aviso: #f2c94c; --aviso-fondo: #33301f;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.3); --sombra-chica: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-estilo='vangogh']:not([data-tema='claro']) {
+    --fondo: #070d20; --cascara: #0e1834; --panel: #15234a; --panel-2: #1d2e5c; --borde: #2a3f73; --texto: #f6efd8; --suave: #a9b3cf;
+    --acento: #f2c94c; --acento-2: #ffd96a; --sobre-acento: #14213d; --resalte: #f2c94c; --resalte-2: #8fbcd9; --caqui: #1b2c5e; --oscura: #0a1330;
+    --sticker-relleno: #f2c94c; --sticker-trazo: #f6efd8;
+    --bien: #8cc97a; --bien-fondo: #1d3524; --mal: #f0907e; --mal-fondo: #3f2224; --aviso: #f2c94c; --aviso-fondo: #33301f;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.3); --sombra-chica: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Fondo de la app: tela pintada (trigo de día, cielo estrellado de noche), un poco velada */
+:root[data-estilo='vangogh'] body { background: var(--fondo); }
+.estilo-vangogh.app {
+  background:
+    linear-gradient(color-mix(in srgb, var(--cascara) 35%, transparent), color-mix(in srgb, var(--cascara) 35%, transparent)),
+    url('./assets/vangogh/almendro.webp') center / cover fixed;
+}
+:root[data-estilo='vangogh'][data-tema='oscuro'] .estilo-vangogh.app {
+  background:
+    linear-gradient(color-mix(in srgb, var(--cascara) 42%, transparent), color-mix(in srgb, var(--cascara) 42%, transparent)),
+    url('./assets/vangogh/noche.webp') center / cover fixed;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-estilo='vangogh']:not([data-tema='claro']) .estilo-vangogh.app {
+    background:
+      linear-gradient(color-mix(in srgb, var(--cascara) 42%, transparent), color-mix(in srgb, var(--cascara) 42%, transparent)),
+      url('./assets/vangogh/noche.webp') center / cover fixed;
+  }
+}
+@media (max-width: 860px) {
+  .estilo-vangogh .menu { background: color-mix(in srgb, var(--cascara) 88%, transparent); backdrop-filter: blur(6px); }
+}
+
+/* Tipografía: títulos con serifa clásica; los textos largos siguen en la fuente de lectura */
+.estilo-vangogh h1 { font-weight: 400; letter-spacing: -0.02em; }
+.estilo-vangogh h2, .estilo-vangogh h3 { letter-spacing: 0; }
+/* Pincelada amarilla debajo del título de cada página */
+.estilo-vangogh :is(.hoy-cabecera, .cabecera, .cabecera-flujo) h1::after {
+  content: ''; display: block; width: 92px; height: 12px; margin-top: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 12'%3E%3Cpath d='M3 8 C20 4 40 5 58 6 S82 4 89 5' fill='none' stroke='%23f1c232' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M8 9 C28 7 50 8 70 7' fill='none' stroke='%23e8a93a' stroke-width='2' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") left center / contain no-repeat;
+}
+
+/* Menú: el ítem activo en azul noche con el ícono amarillo, sin textura */
+.estilo-vangogh .menu .grupo { box-shadow: var(--sombra-chica), inset 0 0 0 1px color-mix(in srgb, var(--borde) 70%, transparent); }
+.estilo-vangogh .menu .grupo a.activo { background: #1f3570; color: #f2c94c; }
+.estilo-vangogh .menu .grupo a:hover:not(.activo) { color: var(--acento); }
+
+/* Tarjetas lisas, con un filo de tela */
+.estilo-vangogh .tarjeta, .estilo-vangogh .grupo-flujo { box-shadow: var(--sombra), inset 0 0 0 1px color-mix(in srgb, var(--borde) 60%, transparent); }
+
+/* Héroe y calendario: colores lisos (la textura queda solo en el fondo de la web y en el tablero) */
+.estilo-vangogh .heroe .boton.redondo { background: var(--oscura); color: #f2c94c; }
+.estilo-vangogh .calendario { background: #1a2b5e; color: #f7f0da; }
+:root[data-estilo='vangogh'][data-tema='oscuro'] .estilo-vangogh .calendario { background: #0b1533; }
+@media (prefers-color-scheme: dark) { :root[data-estilo='vangogh']:not([data-tema='claro']) .estilo-vangogh .calendario { background: #0b1533; } }
+.estilo-vangogh .dias .dia.entreno { background: radial-gradient(circle, #f6d55c 55%, #e9b92e 100%); box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.25), 0 0 16px rgba(242, 201, 76, 0.55); }
+.estilo-vangogh .dias .dia.hoy { box-shadow: inset 0 0 0 1.5px #f7f0da, 0 0 0 3px rgba(247, 240, 218, 0.15); }
+
+/* Botones: el principal con una leve veta de pincel */
+.estilo-vangogh .boton.primario {
+  background-image: repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.07) 0 3px, transparent 3px 9px);
+}
+.estilo-vangogh .etiqueta { border-radius: 8px 14px 9px 13px; }
+.estilo-vangogh .segmentos i.lleno { background: linear-gradient(var(--resalte), var(--resalte-2)); }
+.estilo-vangogh .medidor-hoy-barra i { background: linear-gradient(90deg, var(--acento), var(--resalte)); }
+.estilo-vangogh .pasos-indicador span.actual { background: linear-gradient(90deg, var(--resalte), var(--resalte-2)); }
+.estilo-vangogh .txt-cierre { border-left-width: 4px; border-image: linear-gradient(var(--resalte), var(--resalte-2)) 1; }
+.estilo-vangogh .zona-tablero { box-shadow: var(--sombra), inset 0 0 0 1px color-mix(in srgb, var(--borde) 60%, transparent); }

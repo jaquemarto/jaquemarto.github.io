@@ -1,8 +1,8 @@
-// Stickers dibujados a mano (SVG propios) para los estilos "rosa" y "olivia".
-// Son originales: mariposas, estrellas, brillitos, corazones, lunas, moños y flores.
+// Stickers dibujados a mano (SVG propios) para los estilos "rosa", "olivia" y "vangogh".
+// Son originales: mariposas, estrellas, brillitos, corazones, lunas, moños, flores, girasoles y remolinos.
 import type { CSSProperties } from 'react';
 
-export type NombreSticker = 'mariposa' | 'estrella' | 'brillo' | 'corazon' | 'luna' | 'mono' | 'flor';
+export type NombreSticker = 'mariposa' | 'estrella' | 'brillo' | 'corazon' | 'luna' | 'mono' | 'flor' | 'girasol' | 'remolino' | 'astro';
 
 const TRAZO = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
@@ -61,6 +61,34 @@ export function Sticker({ nombre, tam = 34, estilo, relleno }: { nombre: NombreS
         </>
       );
       break;
+    case 'girasol':
+      dibujo = (
+        <>
+          {Array.from({ length: 12 }, (_, i) => i * 30).map((a) => (
+            <path key={a} d="M24 4 C27 9 27 13 24 16 C21 13 21 9 24 4 Z" transform={`rotate(${a} 24 24)`} {...TRAZO} strokeWidth={1.8} fill={f} />
+          ))}
+          <circle cx="24" cy="24" r="8" {...TRAZO} fill="#7a4a1c" />
+          <path d="M20 22 h.01 M24 20 h.01 M28 23 h.01 M22 27 h.01 M27 27 h.01" stroke="#e9b84a" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      );
+      break;
+    case 'remolino':
+      dibujo = (
+        <>
+          <path d="M24 24 C24 20 30 20 30 25 C30 31 21 32 19 26 C16 18 26 13 33 17 C41 22 39 35 29 38 C19 41 9 34 9 24" {...TRAZO} strokeWidth={3} fill="none" />
+          <path d="M6 30 C10 36 16 40 24 41" {...TRAZO} strokeWidth={2} opacity={0.6} />
+        </>
+      );
+      break;
+    case 'astro':
+      dibujo = (
+        <>
+          <circle cx="24" cy="24" r="17" {...TRAZO} strokeWidth={2} strokeDasharray="5 3" fill="none" />
+          <circle cx="24" cy="24" r="12" {...TRAZO} strokeWidth={2} strokeDasharray="4 3" fill="none" />
+          <circle cx="24" cy="24" r="7" {...TRAZO} fill={f} />
+        </>
+      );
+      break;
   }
   return (
     <svg viewBox="0 0 48 48" width={tam} height={tam} className="sticker" style={estilo} aria-hidden="true">
@@ -70,6 +98,13 @@ export function Sticker({ nombre, tam = 34, estilo, relleno }: { nombre: NombreS
 }
 
 const JUEGOS: Record<string, { n: NombreSticker; x: number; y: number; r: number; t: number }[]> = {
+  vangogh: [
+    { n: 'girasol', x: 6, y: 8, r: -8, t: 44 },
+    { n: 'astro', x: 72, y: 0, r: 0, t: 28 },
+    { n: 'remolino', x: 114, y: 22, r: 10, t: 36 },
+    { n: 'luna', x: 52, y: 54, r: -6, t: 28 },
+    { n: 'astro', x: 150, y: 76, r: 0, t: 18 },
+  ],
   rosa: [
     { n: 'mono', x: 8, y: 10, r: -12, t: 40 },
     { n: 'corazon', x: 70, y: 0, r: 10, t: 30 },

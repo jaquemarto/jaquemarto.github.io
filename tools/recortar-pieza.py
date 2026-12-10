@@ -1,5 +1,6 @@
 # Recorta una pieza generada sobre fondo verde (chroma) y la deja como webp 640x640 con fondo transparente.
-# Uso: python tools/recortar-pieza.py crudo/wP.jpg public/piezas/<id>/wP.webp P   (rol: P N B R Q K)
+# Uso: python tools/recortar-pieza.py crudo/wP.jpg public/piezas/<id>/wP.webp P [#contorno]   (rol: P N B R Q K)
+# El contorno es opcional (por defecto ciruela #2c1a42; para Van Gogh se usó azul noche #0b1330).
 # Necesita Pillow, numpy y scipy. Además guarda <destino>-prev.png con una vista previa sobre casillas lila (borrala antes de commitear).
 import sys, numpy as np
 from PIL import Image, ImageFilter
@@ -32,7 +33,8 @@ lienzo.paste(out,((640-out.width)//2, 578-out.height),out)
 # contorno oscuro para leer bien la pieza en casillas claras
 A = lienzo.getchannel('A')
 borde = A.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1))
-fondo = Image.new('RGBA',(640,640),(44,26,66,0)); fondo.putalpha(borde)
+hexa = sys.argv[4].lstrip('#') if len(sys.argv) > 4 else '2c1a42'
+fondo = Image.new('RGBA',(640,640),tuple(int(hexa[i:i+2],16) for i in (0,2,4))+(0,)); fondo.putalpha(borde)
 lienzo = Image.alpha_composite(fondo, lienzo)
 lienzo.save(dst,'WEBP',quality=90,method=6)
 # vista previa sobre casillas del tablero lila

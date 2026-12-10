@@ -1,3 +1,4 @@
+import Logo from './components/Logo';
 import { useEffect, useMemo } from 'react';
 import { cssSkins } from './chess/skins';
 import Icono, { type NombreIcono } from './components/Icono';
@@ -92,9 +93,8 @@ export default function App() {
     <div className={`app estilo-${p.ajustes.estilo}${seccion === 'aperturas' && ruta[1] ? ' sala-aperturas' : ''}`}>
       <style>{skins}</style>
       <nav className="menu" aria-label="Secciones">
-        <a href="#/inicio" className="marca" aria-label="Escuela de Ajedrez">
-          <Icono nombre="logo" tam={30} grosor={1.2} />
-          <span>Escuela</span>
+        <a href="#/inicio" className="marca" aria-label="Jaque Marto: inicio">
+          <Logo />
         </a>
         {MENU.map((grupo, g) => (
           <div key={g} className="grupo">

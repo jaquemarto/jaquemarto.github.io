@@ -54,8 +54,8 @@ export interface Ajustes {
   sonido: boolean;
   /** Claro / oscuro / según el sistema. */
   tema: 'auto' | 'claro' | 'oscuro';
-  /** Estilo de la app: clásico, rosa o inspirado en Olivia Rodrigo. */
-  estilo: 'clasico' | 'rosa' | 'olivia';
+  /** Estilo de la app: clásico, rosa, inspirado en Olivia Rodrigo o en Van Gogh. */
+  estilo: 'clasico' | 'rosa' | 'olivia' | 'vangogh';
   tablero: string; // id de TABLEROS (src/chess/skins.ts)
   piezas: string; // id de PIEZAS
   coordenadas: boolean;

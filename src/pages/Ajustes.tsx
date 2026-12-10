@@ -24,6 +24,14 @@ const ESTILOS = [
     piezas: 'lila',
     colores: ['#f6f2fc', '#7a4cc8', '#9479cf'],
   },
+  {
+    id: 'vangogh',
+    nombre: 'Van Gogh',
+    texto: 'Pinceladas, girasoles y remolinos. En modo claro es trigo y almendro; en oscuro, la noche estrellada.',
+    tablero: 'noche-estrellada',
+    piezas: 'x:vangogh',
+    colores: ['#f6efdc', '#24478c', '#f1c232'],
+  },
 ] as const;
 
 export default function Ajustes() {
@@ -114,6 +122,7 @@ export default function Ajustes() {
                   ))}
                   {e.id === 'rosa' && <Sticker nombre="mono" tam={26} estilo={{ color: '#c0668a' }} relleno="#ffe1eb" />}
                   {e.id === 'olivia' && <Sticker nombre="mariposa" tam={28} estilo={{ color: '#6c3fc0' }} relleno="#e9dcff" />}
+                  {e.id === 'vangogh' && <Sticker nombre="girasol" tam={28} estilo={{ color: '#24478c' }} relleno="#f8dc6a" />}
                 </div>
                 <b>{e.nombre}</b>
                 <div className="suave chico">{e.texto}</div>
@@ -269,6 +278,7 @@ export default function Ajustes() {
               </li>
             )}
             <li>Piezas {PROPIOS.map((p) => p.nombre).join(', ')}: diseño original hecho para esta app con Google Flow.</li>
+            <li>Estilo Van Gogh: homenaje a la obra de Vincent van Gogh (dominio público). Las pinceladas, tableros y stickers son dibujos propios generados para esta app.</li>
             <li>Tableros, stickers y contenido del curso: hechos para esta app. Las piezas y tableros de chess.com son de ellos y no se usan acá.</li>
           </ul>
         </details>

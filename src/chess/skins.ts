@@ -8,7 +8,7 @@ export interface SkinTablero {
   nombre: string;
   claro: string;
   oscuro: string;
-  textura?: 'madera' | 'marmol' | 'corazones' | 'estrellas' | 'lino';
+  textura?: 'madera' | 'marmol' | 'corazones' | 'estrellas' | 'lino' | 'pinceladas';
   /** Color de la última jugada y la casilla elegida. */
   marca?: string;
 }
@@ -32,6 +32,10 @@ export const TABLEROS: SkinTablero[] = [
   { id: 'rosa-corazones', nombre: 'Rosa con corazones', claro: '#fdf1f5', oscuro: '#e6b1c5', textura: 'corazones', marca: 'rgba(255, 226, 120, 0.6)' },
   { id: 'lila', nombre: 'Lila', claro: '#f1ebfa', oscuro: '#a38ad3', marca: 'rgba(255, 230, 140, 0.6)' },
   { id: 'lila-brillos', nombre: 'Lila con brillitos', claro: '#f0e9fb', oscuro: '#9479cf', textura: 'estrellas', marca: 'rgba(255, 230, 140, 0.6)' },
+  // Van Gogh: casillas pintadas con pinceladas cortas, suaves para que las piezas se lean.
+  { id: 'noche-estrellada', nombre: 'Noche estrellada', claro: '#ece0b0', oscuro: '#6888c4', textura: 'pinceladas', marca: 'rgba(235, 150, 20, 0.6)' },
+  { id: 'girasoles', nombre: 'Girasoles', claro: '#f6e8b8', oscuro: '#c9973c', textura: 'pinceladas', marca: 'rgba(90, 140, 220, 0.42)' },
+  { id: 'almendro', nombre: 'Almendro en flor', claro: '#f4f3ea', oscuro: '#86b4c9', textura: 'pinceladas', marca: 'rgba(235, 150, 20, 0.55)' },
 ];
 
 export interface SkinPiezas {
@@ -204,6 +208,33 @@ export const PIEZAS: SkinPiezas[] = [
 const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
 const url = (svg: string) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 
+/**
+ * Pinceladas al estilo Van Gogh: en cada casilla, trazos cortos con luces y sombras del mismo color,
+ * que siguen un remolino suave. Son tenues para no competir con las piezas. Siempre salen iguales (semilla fija).
+ */
+function pinceladas(casillas: number): string {
+  let a = 1234567;
+  const azar = () => ((a = (a * 16807) % 2147483647) / 2147483647);
+  let luces = '';
+  let sombras = '';
+  const lado = casillas * 100;
+  for (let f = 0; f < casillas; f++)
+    for (let c = 0; c < casillas; c++)
+      for (let i = 0; i < 11; i++) {
+        const x = c * 100 + 16 + azar() * 68;
+        const y = f * 100 + 16 + azar() * 68;
+        // Dirección: un remolino grande centrado en el tablero, con algo de azar.
+        const ang = Math.atan2(y - lado / 2, x - lado / 2) + Math.PI / 2 + (azar() - 0.5) * 0.9;
+        const l = 8 + azar() * 6;
+        const dx = (Math.cos(ang) * l).toFixed(1);
+        const dy = (Math.sin(ang) * l).toFixed(1);
+        const curva = `M${x.toFixed(1)} ${y.toFixed(1)}q${(+dx / 2 - +dy * 0.15).toFixed(1)} ${(+dy / 2 + +dx * 0.15).toFixed(1)} ${dx} ${dy}`;
+        if (azar() < 0.5) luces += curva;
+        else sombras += curva;
+      }
+  return `<g fill="none" stroke-linecap="round" stroke-width="5" shape-rendering="geometricPrecision"><path d="${luces}" stroke="#fff" opacity="0.2"/><path d="${sombras}" stroke="#000" opacity="0.07"/></g>`;
+}
+
 /** SVG del tablero completo (8×8 casillas de 100 unidades). */
 export function svgTablero(t: SkinTablero, casillas = 8): string {
   const lado = casillas * 100;
@@ -226,6 +257,7 @@ export function svgTablero(t: SkinTablero, casillas = 8): string {
       for (let c = 0; c < casillas; c++) if ((f + c) % 2 === 1 && (f * 3 + c) % 3 === 0) figuras += forma(c * 100 + 78, f * 100 + 8);
     extra = `<g fill="#fff" opacity="0.45">${figuras}</g>`;
   }
+  if (t.textura === 'pinceladas') extra = pinceladas(casillas);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges"><rect width="${lado}" height="${lado}" fill="${t.claro}"/><path fill="${t.oscuro}" d="${oscuras}"/>${extra}</svg>`;
 }
 
@@ -261,6 +293,7 @@ export const PROPIOS: JuegoExtra[] = [
   { id: 'poppunk-fantasia', nombre: 'Pop-punk fantasía', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
   { id: 'poppunk-clasicas', nombre: 'Pop-punk clásicas', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
   { id: 'poppunk-ilustradas', nombre: 'Pop-punk ilustradas', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
+  { id: 'vangogh', nombre: 'Van Gogh', autor: 'Hecho para esta escuela con Google Flow', licencia: 'uso personal' },
 ];
 
 /** Lee public/piezas/indice.json si existe y le suma los juegos propios. */
