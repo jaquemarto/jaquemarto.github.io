@@ -13,12 +13,18 @@ import { defender } from './m10-defender';
 import { convertir } from './m11-convertir';
 import { planes } from './m12-planes';
 import { LECCIONES_EXTRA, PASOS_EXTRA } from './extras';
+import { APOYOS } from './ejemplos';
 
 /** Suma a un módulo existente las lecciones y los ejemplos nuevos de extras.ts. */
 function ampliar(m: Modulo): Modulo {
-  const lecciones = [...m.lecciones, ...(LECCIONES_EXTRA[m.id] ?? [])].map((l) =>
-    PASOS_EXTRA[l.id] ? { ...l, pasos: [...l.pasos, ...PASOS_EXTRA[l.id]] } : l,
-  );
+  const lecciones = [...m.lecciones, ...(LECCIONES_EXTRA[m.id] ?? [])].map((l) => {
+    const pasos = [...l.pasos, ...(PASOS_EXTRA[l.id] ?? [])].map((p, k) => {
+      // Ejemplos en tablero e ilustraciones de ejemplos.ts (solo para pasos de texto y preguntas).
+      const apoyo = APOYOS[`${l.id}#${k}`];
+      return apoyo && (p.tipo === 'texto' || p.tipo === 'pregunta') ? { ...p, ...apoyo } : p;
+    });
+    return { ...l, pasos };
+  });
   return { ...m, lecciones };
 }
 

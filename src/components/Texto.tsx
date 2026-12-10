@@ -19,16 +19,26 @@ function enLinea(t: string): ReactNode[] {
   return partes.map((s, i) => {
     if (s.startsWith('**') && s.endsWith('**') && s.length > 4) return <strong key={i}>{s.slice(2, -2)}</strong>;
     if (s.startsWith('*') && s.endsWith('*') && s.length > 2) return <em key={i}>{s.slice(1, -1)}</em>;
-    if (s.startsWith('[') && s.endsWith(']'))
+    if (s.startsWith('[') && s.endsWith(']')) {
+      const jugadas = s
+        .slice(1, -1)
+        .split(' ')
+        .filter(Boolean)
+        .map((j) => j.replace(/^(\d+\.+)?(.*)$/, (_, n = '', san) => n + figurita(san)));
+      // Una o dos jugadas van juntas en una ficha. Una secuencia larga puede cortarse
+      // entre jugada y jugada (si no, se sale de la tarjeta).
+      if (jugadas.length <= 2) return <span key={i} className="ficha-jugada">{jugadas.join(' ')}</span>;
       return (
-        <span key={i} className="ficha-jugada">
-          {s
-            .slice(1, -1)
-            .split(' ')
-            .map((j) => j.replace(/^(\d+\.+)?(.*)$/, (_, n = '', san) => n + figurita(san)))
-            .join(' ')}
+        <span key={i} className="ficha-jugada secuencia">
+          {jugadas.map((j, k) => (
+            <Fragment key={k}>
+              {k > 0 && ' '}
+              <span className="j">{j}</span>
+            </Fragment>
+          ))}
         </span>
       );
+    }
     return <Fragment key={i}>{s}</Fragment>;
   });
 }

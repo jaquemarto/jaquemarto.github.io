@@ -380,6 +380,7 @@ export default function Jugar() {
           ultima={vista.ultima}
           orientacion={orientacion}
           mueve={fase === 'jugando' && !pensando && !alerta && !revisando && mirando === null ? color : undefined}
+          premover={fase === 'jugando' && !revisando && mirando === null ? color : undefined}
           formas={formas}
           resaltar={mirando === null ? ayudas.resaltar : undefined}
           alMover={alMover}

@@ -5,6 +5,8 @@ import Secuencia from '../components/Secuencia';
 import Estrellas from '../components/Estrellas';
 import JugarObjetivo from '../components/JugarObjetivo';
 import Texto from '../components/Texto';
+import Ejemplos from '../components/Ejemplos';
+import Ilustracion from '../components/Ilustracion';
 import { buscarLeccion, siguienteLeccion } from '../content/curso';
 import { cambiarProgreso, sumarHoy, useProgreso } from '../store/progreso';
 import { NOMBRE_TEMA } from '../data/temas';
@@ -28,9 +30,10 @@ export default function LeccionPagina({ id }: { id: string }) {
   if (!encontrada) return <p>No encontré esa lección. <a href="#/curso">Volver al curso</a></p>;
   const { leccion, modulo } = encontrada;
   const paso = leccion.pasos[i];
-  const completo = paso.tipo === 'texto' || hecho[i];
   const siguiente = siguienteLeccion(id);
   const yaCompletada = !!p.lecciones[id];
+  // Una lección ya completada se puede repasar libremente: todos sus pasos cuentan como hechos.
+  const completo = paso.tipo === 'texto' || hecho[i] || yaCompletada;
 
   function marcar(ok: boolean) {
     if (ok) setHecho((h) => ({ ...h, [i]: true }));
@@ -55,13 +58,15 @@ export default function LeccionPagina({ id }: { id: string }) {
     }
   }
 
+  function irAPaso(k: number) {
+    setI(k);
+    setIntento(0);
+    setRespuesta(null);
+    setCasillaTocada(null);
+  }
+
   function volver() {
-    if (i > 0) {
-      setI(i - 1);
-      setIntento(0);
-      setRespuesta(null);
-      setCasillaTocada(null);
-    }
+    if (i > 0) irAPaso(i - 1);
   }
 
   if (terminada) {
@@ -112,9 +117,13 @@ export default function LeccionPagina({ id }: { id: string }) {
         {yaCompletada && <span className="etiqueta bien">✓ Completada</span>}
       </div>
       <div className="pasos-indicador" style={{ marginBottom: 20, maxWidth: 1124, marginInline: 'auto' }}>
-        {leccion.pasos.map((_, k) => (
-          <span key={k} className={k < i ? 'hecho' : k === i ? 'actual' : ''} />
-        ))}
+        {leccion.pasos.map((_, k) =>
+          yaCompletada ? (
+            <button key={k} type="button" className={k === i ? 'actual' : 'hecho'} onClick={() => irAPaso(k)} aria-label={`Ir al paso ${k + 1}`} />
+          ) : (
+            <span key={k} className={k < i ? 'hecho' : k === i ? 'actual' : ''} />
+          ),
+        )}
       </div>
       <div className="zona">
         <div className="zona-tablero">
@@ -219,6 +228,9 @@ function VistaPaso({
   switch (paso.tipo) {
     case 'texto':
     case 'pregunta':
+      if (paso.ilustracion) return <Ilustracion tipo={paso.ilustracion} />;
+      if (paso.ejemplos?.length)
+        return <Ejemplos base={paso.fen ? { fen: paso.fen, formas: paso.formas, orientacion: paso.orientacion } : undefined} ejemplos={paso.ejemplos} />;
       return <Tablero fen={paso.fen ?? TABLERO_VACIO} orientacion={paso.orientacion} formas={flechas(paso.formas)} />;
     case 'casilla':
       return (

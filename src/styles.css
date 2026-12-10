@@ -271,9 +271,9 @@ cg-board { border-radius: 4px; }
 .opcion.correcta { background: var(--bien-fondo); border-color: var(--bien); color: var(--bien); }
 .opcion.incorrecta { background: var(--mal-fondo); border-color: var(--mal); color: var(--mal); }
 .pasos-indicador { display: flex; gap: 4px; }
-.pasos-indicador span { flex: 1; height: 5px; border-radius: 3px; background: var(--panel-2); }
-.pasos-indicador span.hecho { background: var(--bien); }
-.pasos-indicador span.actual { background: var(--acento); }
+.pasos-indicador > * { flex: 1; height: 5px; border-radius: 3px; background: var(--panel-2); }
+.pasos-indicador > *.hecho { background: var(--bien); }
+.pasos-indicador > *.actual { background: var(--acento); }
 
 .modulo { margin-bottom: 26px; }
 .modulo-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -377,9 +377,9 @@ cg-board { border-radius: 4px; }
 .leccion-item.hecha .check { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
 .tarea { border: 0; border-radius: 16px; background: var(--panel-2); }
 .tarea.hecha .check { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
-.pasos-indicador span { height: 6px; border-radius: 99px; }
-.pasos-indicador span.hecho { background: var(--acento); }
-.pasos-indicador span.actual { background: var(--resalte); }
+.pasos-indicador > * { height: 6px; border-radius: 99px; }
+.pasos-indicador > *.hecho { background: var(--acento); }
+.pasos-indicador > *.actual { background: var(--resalte); }
 .opcion.correcta, .opcion.incorrecta { border: 0; }
 .lista-scroll { border: 0; border-radius: var(--radio-chico); box-shadow: var(--sombra-chica); }
 .reloj { border-radius: 12px; }
@@ -1263,6 +1263,69 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .estilo-vangogh .etiqueta { border-radius: 8px 14px 9px 13px; }
 .estilo-vangogh .segmentos i.lleno { background: linear-gradient(var(--resalte), var(--resalte-2)); }
 .estilo-vangogh .medidor-hoy-barra i { background: linear-gradient(90deg, var(--acento), var(--resalte)); }
-.estilo-vangogh .pasos-indicador span.actual { background: linear-gradient(90deg, var(--resalte), var(--resalte-2)); }
+.estilo-vangogh .pasos-indicador > *.actual { background: linear-gradient(90deg, var(--resalte), var(--resalte-2)); }
 .estilo-vangogh .txt-cierre { border-left-width: 4px; border-image: linear-gradient(var(--resalte), var(--resalte-2)) 1; }
 .estilo-vangogh .zona-tablero { box-shadow: var(--sombra), inset 0 0 0 1px color-mix(in srgb, var(--borde) 60%, transparent); }
+/* En una lección ya completada, los pasos son botones para saltar a cualquiera */
+.pasos-indicador > button { border: 0; padding: 0; cursor: pointer; font: inherit; }
+.pasos-indicador > button:hover { opacity: 0.75; }
+/* Secuencias largas de jugadas: se cortan entre jugadas y la ficha sigue en la línea siguiente */
+.ficha-jugada.secuencia { white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.75; }
+.ficha-jugada.secuencia .j { white-space: nowrap; }
+.txt { overflow-wrap: anywhere; }
+/* Premoves: casillas de la jugada anticipada (azul, como en Lichess) */
+cg-board square.current-premove { background-color: rgba(40, 90, 200, 0.45) !important; }
+cg-board square.premove-dest { background: radial-gradient(rgba(40, 90, 200, 0.5) 19%, transparent 20%); }
+cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, transparent 79%, rgba(40, 90, 200, 0.45) 80%); }
+
+/* ---------- Ejemplos debajo del tablero (pasos teóricos) ---------- */
+.ejemplos { display: flex; flex-direction: column; gap: 10px; }
+.ejemplos-barra { display: flex; align-items: center; gap: 10px; }
+.ejemplos-barra .boton.icono { width: 42px; height: 42px; padding: 0; justify-content: center; font-size: 1.5rem; line-height: 1; border-radius: 50%; flex: none; }
+.ejemplos-centro { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ejemplos-titulo { font-weight: 650; }
+.ejemplos-puntos { display: flex; gap: 6px; }
+.ejemplos-puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde); cursor: pointer; transition: transform 0.15s; }
+.ejemplos-puntos span.actual { background: var(--resalte); transform: scale(1.25); }
+.ejemplos-texto { background: var(--panel); border-radius: var(--radio-chico); padding: 12px 16px; line-height: 1.55; box-shadow: var(--sombra-chica); }
+
+/* ---------- Ilustraciones (ocupan el lugar del tablero) ---------- */
+.ilus { aspect-ratio: 1 / 1; width: 100%; background: var(--panel); border-radius: var(--radio); box-shadow: var(--sombra); padding: clamp(18px, 4%, 40px); display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 3%, 28px); }
+.ilus h3 { margin: 0; text-align: center; font-family: var(--fuente-titulos); font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-weight: 600; }
+.ilus .pie { margin: 0; text-align: center; color: var(--suave); }
+.ilus-piezas { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 2%, 16px); }
+.ilus-pieza { background: var(--panel-2); border-radius: 18px; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ilus-pieza .pieza-img { width: 52%; aspect-ratio: 1; height: auto; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.ilus-pieza .valor { font-family: var(--fuente-titulos); font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1; margin-top: 4px; }
+.ilus-pieza .nombre { font-weight: 650; margin-top: 4px; }
+.ilus-pieza .nota { font-size: 0.82rem; color: var(--suave); }
+.ilus-pieza.rey { background: color-mix(in srgb, var(--resalte) 22%, var(--panel-2)); }
+.ilus-cuentas { display: flex; flex-direction: column; gap: 6px; align-items: center; font-weight: 600; }
+.ilus-cuentas span { display: flex; align-items: center; gap: 4px; }
+.ilus-cuentas .pieza-img { display: inline-block; width: 30px; height: 30px; background-size: contain; background-repeat: no-repeat; }
+.ilus-barras .filas { display: flex; flex-direction: column; gap: 14px; }
+.fila-barra { display: grid; grid-template-columns: minmax(110px, 34%) 1fr auto; align-items: center; gap: 12px; }
+.fila-barra .nombre { font-weight: 600; }
+.fila-barra .texto { color: var(--suave); font-size: 0.9rem; min-width: 7em; }
+.pista-barra { height: 16px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+.barra { display: block; height: 100%; border-radius: 99px; }
+.barra.tono-0 { background: color-mix(in srgb, var(--texto) 25%, var(--panel-2)); }
+.barra.tono-1 { background: color-mix(in srgb, var(--resalte) 55%, var(--panel-2)); }
+.barra.tono-2 { background: var(--resalte); }
+.barra.tono-3 { background: var(--resalte-2, var(--resalte)); }
+.piramide { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.escalon { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; background: var(--panel-2); }
+.escalon.e0 { width: 62%; background: color-mix(in srgb, var(--mal) 18%, var(--panel-2)); }
+.escalon.e1 { width: 80%; background: color-mix(in srgb, var(--resalte) 26%, var(--panel-2)); }
+.escalon.e2 { width: 98%; }
+.escalon > b { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--sobre-acento); }
+.escalon span, .peldano { display: flex; flex-direction: column; }
+.escalon small, .peldano small { color: var(--suave); }
+.escalera { display: flex; align-items: flex-end; gap: 10px; height: 60%; }
+.peldano { flex: 1; justify-content: flex-start; padding: 14px; border-radius: 16px; background: var(--panel-2); gap: 4px; }
+.peldano.p0 { height: 40%; }
+.peldano.p1 { height: 70%; background: color-mix(in srgb, var(--resalte) 22%, var(--panel-2)); }
+.peldano.p2 { height: 100%; background: color-mix(in srgb, var(--resalte) 45%, var(--panel-2)); }
+/* Con ejemplos, el tablero deja lugar abajo para la barra y el texto del ejemplo */
+.zona:has(.zona-tablero .ejemplos) { --extra: 150px; }
+.zona-tablero .ilus { max-height: calc(100vh - var(--margenes) - var(--cabecera)); }

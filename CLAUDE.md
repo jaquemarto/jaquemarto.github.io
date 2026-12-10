@@ -36,6 +36,9 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
   - `- **Término**: definición` muestra el término con la definición debajo.
   - `> texto`, `Regla…:` y `Cuidado:` se muestran como recuadros.
   - El párrafo que sigue a una lista se muestra como conclusión.
+- **Ejemplos e ilustraciones:** `curso/ejemplos.ts` les da a los pasos de texto y pregunta ejemplos en tablero que se ven como "Ejemplo 1 de 3 ‹ ›" (`ejemplos`), o un dibujo en lugar del tablero (`ilustracion`: `valores`, `reloj`, `entrenamiento`, `jerarquia`, `progreso`, en `components/Ilustracion.tsx`).
+  - La clave es `<id de lección>#<número de paso desde 0>`.
+  - Regla del dueño: lo que se explica se muestra. Ningún paso teórico queda con el tablero vacío.
 - **`util.ts`:** `desde('1.e4 e5 …')` devuelve la FEN después de esa secuencia.
 - **`curso/`:** 12 módulos (`m1`…`m12`), que `curso/index.ts` junta en `MODULOS`.
   - `curso/extras.ts` agrega pasos (`PASOS_EXTRA`, por id de lección) y lecciones (`LECCIONES_EXTRA`, por id de módulo) sin tocar los archivos originales.

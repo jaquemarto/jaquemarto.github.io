@@ -186,6 +186,7 @@ const { CURSOS } = await vite.ssrLoadModule('/src/content/aperturas/index.ts');
 const { RETOS } = await vite.ssrLoadModule('/src/content/aperturas/retos.ts');
 const { FINALES } = await vite.ssrLoadModule('/src/content/finales.ts');
 const { leerLinea } = await vite.ssrLoadModule('/src/chess/lineas.ts');
+const { APOYOS } = await vite.ssrLoadModule('/src/content/curso/ejemplos.ts');
 await vite.close();
 
 const motor = conMotor ? new Motor() : null;
@@ -218,6 +219,17 @@ if (!solo || solo === 'curso') {
         const donde = `${m.id}/${l.id} paso ${i + 1} (${p.tipo})`;
         if ('fen' in p && p.fen && !fenSintaxis(p.fen)) err(donde, `FEN mal escrito: ${p.fen}`);
         if (p.tipo === 'pregunta' && (p.correcta < 0 || p.correcta >= p.opciones.length)) err(donde, 'respuesta correcta fuera de rango');
+        // Ejemplos para mirar (curso/ejemplos.ts): posición legal y flechas sobre casillas reales.
+        for (const [k, e] of (p.ejemplos ?? []).entries()) {
+          const dondeE = `${donde} ejemplo ${k + 1}`;
+          try {
+            new Chess(e.fen);
+          } catch (x) {
+            err(dondeE, `FEN inválido (${x.message})`);
+          }
+          for (const f of e.formas ?? []) if (!/^[GRBYP]?[a-h][1-8]([a-h][1-8])?$/.test(f)) err(dondeE, `flecha o círculo mal escrito: ${f}`);
+          if (!e.texto?.trim()) err(dondeE, 'falta el texto del ejemplo');
+        }
         if (p.tipo === 'casilla') for (const k of p.correctas) if (!/^[a-h][1-8]$/.test(k)) err(donde, `casilla inválida ${k}`);
         if (p.tipo === 'estrellas') {
           const min = minimoEstrellas(p.fen, p.estrellas);
@@ -354,6 +366,17 @@ if (!solo || solo === 'finales') {
 }
 
 motor?.cerrar();
+// Cada clave de curso/ejemplos.ts tiene que apuntar a un paso de texto o pregunta que exista.
+if (!solo || solo === 'curso') {
+  const lecciones = new Map(MODULOS.flatMap((m) => m.lecciones.map((l) => [l.id, l])));
+  for (const clave of Object.keys(APOYOS)) {
+    const [id, n] = clave.split('#');
+    const paso = lecciones.get(id)?.pasos[+n];
+    if (!paso) err(`ejemplos.ts ${clave}`, 'no existe ese paso');
+    else if (paso.tipo !== 'texto' && paso.tipo !== 'pregunta') err(`ejemplos.ts ${clave}`, `apunta a un paso de tipo ${paso.tipo}`);
+  }
+}
+
 const totalLecciones = MODULOS.reduce((n, m) => n + m.lecciones.length, 0);
 const totalPasos = MODULOS.reduce((n, m) => n + m.lecciones.reduce((k, l) => k + l.pasos.length, 0), 0);
 console.log(`Curso: ${MODULOS.length} módulos, ${totalLecciones} lecciones, ${totalPasos} pasos.`);

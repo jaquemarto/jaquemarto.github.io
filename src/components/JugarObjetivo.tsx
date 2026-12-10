@@ -5,7 +5,7 @@ import { Chess } from 'chess.js';
 import type { Key } from '@lichess-org/chessground/types';
 import Tablero, { flechas } from '../chess/Board';
 import { colorDeFen, jugar, material, opuesto, turno, uciAObjeto, type Color } from '../chess/util';
-import { NIVELES, jugadaBot } from '../chess/bot';
+import { NIVELES, jugadaBot, jugadaQuePresiona } from '../chess/bot';
 import { motor, valorCp } from '../chess/engine';
 import { sonar } from '../chess/sonido';
 import Icono from './Icono';
@@ -133,7 +133,8 @@ export default function JugarObjetivo(p: PropsObjetivo) {
     if (await revisar(true, corono, n)) return;
     const mio = id.current;
     setPensando(true);
-    const uci = await jugadaBot(chess.current.fen(), nivel);
+    // En los ejercicios de tablas el rival intenta ganar de verdad (si no, solo mueve piezas de un lado al otro).
+    const uci = p.objetivo === 'tablas' ? await jugadaQuePresiona(chess.current.fen(), nivel) : await jugadaBot(chess.current.fen(), nivel);
     if (mio !== id.current) return;
     const r = jugar(chess.current, uciAObjeto(uci));
     setPensando(false);
@@ -157,6 +158,7 @@ export default function JugarObjetivo(p: PropsObjetivo) {
         ultima={ultima}
         orientacion={p.orientacion ?? alumno}
         mueve={estado === 'jugando' && !pensando ? alumno : undefined}
+        premover={estado === 'jugando' ? alumno : undefined}
         formas={flechas(pista)}
         alMover={alMover}
       />

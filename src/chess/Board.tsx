@@ -28,6 +28,11 @@ export interface PropsTablero {
   dibujable?: boolean;
   /** Casillas resaltadas con una clase CSS (p. ej. { e4: 'pista' }). */
   resaltar?: Record<string, string>;
+  /**
+   * Color del jugador que puede hacer premoves (jugadas anticipadas) mientras el rival piensa.
+   * Cuando le vuelve a tocar, el premove se juega solo si es legal.
+   */
+  premover?: Color;
 }
 
 // Pinceles: los de clic derecho imitan a chess.com (naranja; con Shift rojo, con Alt azul, con
@@ -105,7 +110,7 @@ export default function Tablero(p: PropsTablero) {
       animation: { enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 140 },
       draggable: { distance: 3, autoDistance: false },
       highlight: { lastMove: true, check: true },
-      premovable: { enabled: false },
+      premovable: { enabled: false, showDests: true },
       movable: {
         showDests: true,
         events: {
@@ -150,7 +155,10 @@ export default function Tablero(p: PropsTablero) {
     for (const k of marcadas) custom.set(k as Key, (custom.get(k as Key) ? custom.get(k as Key) + ' ' : '') + 'marcada');
     const coordenadas = p.coordenadas ?? ajustes.coordenadas;
     const cambioCoordenadas = cg.current.state.coordinates !== coordenadas;
+    // Premove: mientras piensa el rival, el jugador puede dejar una jugada anticipada.
+    const esperandoRival = !!p.premover && !p.mueve && turno !== p.premover;
     cg.current.set({
+      premovable: { enabled: !!p.premover },
       highlight: { lastMove: true, check: ajustes.marcarJaque, custom },
       fen: p.fen,
       orientation: p.orientacion ?? 'white',
@@ -161,20 +169,23 @@ export default function Tablero(p: PropsTablero) {
       viewOnly: false,
       movable: {
         free: false,
-        color: p.mueve ?? undefined,
+        color: esperandoRival ? p.premover : (p.mueve ?? undefined),
         dests: p.mueve ? (p.destinos ?? destinosDeFen(p.fen)) : new Map(),
       },
       drawable: { enabled: p.dibujable ?? true, autoShapes: p.formas ?? [] },
       selectable: { enabled: true },
     });
     if (cambioCoordenadas) cg.current.redrawAll();
+    if (!p.premover) cg.current.cancelPremove();
+    // Le volvió a tocar al jugador: si dejó un premove, se juega (chessground revisa que sea legal).
+    else if (p.mueve === p.premover) setTimeout(() => cg.current?.playPremove(), 0);
     if (fenAnterior.current !== p.fen) {
       const antes = fenAnterior.current.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
       const despues = p.fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
       sonar(despues < antes ? 'captura' : 'jugada');
       fenAnterior.current = p.fen;
     }
-  }, [p.fen, p.orientacion, p.mueve, p.destinos, p.ultima, p.formas, p.rev, p.coordenadas, p.dibujable, p.resaltar, marcadas, ajustes.marcarJaque, ajustes.coordenadas]);
+  }, [p.fen, p.orientacion, p.mueve, p.destinos, p.ultima, p.formas, p.rev, p.coordenadas, p.dibujable, p.resaltar, p.premover, marcadas, ajustes.marcarJaque, ajustes.coordenadas]);
 
   // Las casillas pintadas se borran al cambiar de posición.
   useEffect(() => setMarcadas((m) => m.size ? new Set() : m), [p.fen, p.rev]);

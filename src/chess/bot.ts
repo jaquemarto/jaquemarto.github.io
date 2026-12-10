@@ -33,8 +33,60 @@ export const NIVELES: Nivel[] = [
   { n: 12, nombre: 'Stockfish', elo: '3000+', descripcion: 'Fuerza completa. Imposible para humanos.', tiempoMs: 1000 },
 ];
 
-/** Devuelve la jugada (UCI) del bot para un nivel. */
+/**
+ * Devuelve la jugada (UCI) del bot para un nivel, con un ritmo parejo: aunque el motor
+ * encuentre la jugada al instante (jugada única, mate a la vista, final con pocas piezas),
+ * espera un tiempo mínimo para que no conteste "de golpe".
+ */
 export async function jugadaBot(fen: string, nivel: Nivel): Promise<string> {
+  // Entre 0,7 y 1,2 s según el nivel, con un poco de variación para que no sea mecánico.
+  return ritmo(nivel, calcularJugada(fen, nivel));
+}
+
+/** Espera lo que falte para que la respuesta del bot no llegue "de golpe". */
+async function ritmo<T>(nivel: Nivel, calculo: Promise<T>): Promise<T> {
+  const inicio = performance.now();
+  const x = await calculo;
+  const minimo = Math.min(1200, Math.max(700, nivel.tiempoMs ?? 700)) + Math.random() * 350;
+  const falta = minimo - (performance.now() - inicio);
+  if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+  return x;
+}
+
+/**
+ * Para ejercicios de defensa ("hacé tablas"): el bot juega como alguien que intenta ganar.
+ * En una posición de tablas el motor ve todas las jugadas iguales y suele mover una pieza de
+ * un lado al otro, así que el alumno nunca practica la defensa. Acá, entre las jugadas que no
+ * empeoran la posición, el bot prefiere avanzar un peón (en la Philidor, por ejemplo, empuja
+ * el peón a la sexta y obliga a pasar a los jaques desde atrás).
+ */
+export async function jugadaQuePresiona(fen: string, nivel: Nivel): Promise<string> {
+  return ritmo(nivel, (async () => {
+    const c = new Chess(fen);
+    const legales = c.moves({ verbose: true });
+    if (legales.length === 1) return legales[0].lan;
+    const m = motor();
+    const r = await m.analizar(fen, { profundidad: 14 });
+    const lado = fen.split(' ')[1] === 'b' ? -1 : 1;
+    const mejor = lado * valorCp(r.lineas[0]);
+    // Si hay mate o una ventaja clara, juega lo mejor: no hace falta "presionar".
+    if (mejor > 300) return r.mejor;
+    // Avances de peón, primero el más adelantado. Se juega el primero que no empeore la posición.
+    const avances = legales
+      .filter((l) => l.piece === 'p')
+      .sort((x, y) => (lado === 1 ? +y.to[1] - +x.to[1] : +x.to[1] - +y.to[1]));
+    for (const a of avances) {
+      const c2 = new Chess(fen);
+      c2.move(a.lan);
+      if (c2.isGameOver()) continue;
+      const v = await m.analizar(c2.fen(), { profundidad: 12 });
+      if (lado * valorCp(v.lineas[0]) >= mejor - 30) return a.lan;
+    }
+    return r.mejor;
+  })());
+}
+
+async function calcularJugada(fen: string, nivel: Nivel): Promise<string> {
   const m = motor();
   const legales = new Chess(fen).moves({ verbose: true });
   if (legales.length === 1) return legales[0].lan;

@@ -10,9 +10,30 @@
 
 export type Color = 'white' | 'black';
 
+/**
+ * Un ejemplo para mirar en el tablero: los pasos teóricos (texto y preguntas) pueden traer
+ * varios, y la lección los muestra con flechas "Ejemplo 1 de 3 ‹ ›" debajo del tablero.
+ */
+export interface Ejemplo {
+  fen: string;
+  /** Qué hay que mirar en este ejemplo (una o dos oraciones). Admite **negrita** y [jugadas]. */
+  texto: string;
+  formas?: string[];
+  orientacion?: Color;
+}
+
+/** Ilustraciones dibujadas para los pasos que no se explican con una posición. */
+export type Ilustracion = 'valores' | 'reloj' | 'entrenamiento' | 'jerarquia' | 'progreso';
+
+/** Lo que pueden mostrar los pasos teóricos además de su texto. */
+export interface Apoyo {
+  ejemplos?: Ejemplo[];
+  ilustracion?: Ilustracion;
+}
+
 export type Paso =
   /** Explicación con un tablero opcional para mirar. */
-  | { tipo: 'texto'; titulo?: string; texto: string; fen?: string; formas?: string[]; orientacion?: Color }
+  | ({ tipo: 'texto'; titulo?: string; texto: string; fen?: string; formas?: string[]; orientacion?: Color } & Apoyo)
   /**
    * El alumno tiene que encontrar la jugada (o la secuencia). `solucion` alterna: tu jugada,
    * respuesta del rival, tu jugada… Cada jugada puede tener alternativas separadas por '|'.
@@ -55,7 +76,7 @@ export type Paso =
       orientacion?: Color;
     }
   /** Pregunta de opción múltiple. */
-  | { tipo: 'pregunta'; texto: string; fen?: string; formas?: string[]; opciones: string[]; correcta: number; explicacion: string; orientacion?: Color }
+  | ({ tipo: 'pregunta'; texto: string; fen?: string; formas?: string[]; opciones: string[]; correcta: number; explicacion: string; orientacion?: Color } & Apoyo)
   /** Tocar la casilla correcta (p. ej. para aprender las coordenadas). */
   | { tipo: 'casilla'; texto: string; fen?: string; correctas: string[]; explicacion?: string; orientacion?: Color };
 
