@@ -83,4 +83,4 @@ Web personal para aprender ajedrez de cero, al estilo Chessly. Hecha con Vite, R
 - El contenido inspirado en libros (por ejemplo "How to Win at Chess" de Levy Rozman) se escribe con explicaciones y ejemplos propios. No copiar texto ni ejemplos del libro.
 - No hacer commit ni push sin que el dueño lo pida.
 - Los mensajes de commit van en español.
-- Repo público en GitHub (rama `main`), publicado en GitHub Pages: https://martinbacaeditor2.github.io/ajedrez/ . Lo compila y publica `.github/workflows/pages.yml` en cada push a `main`.
+- Repo público en GitHub (jaquemarto/jaquemarto.github.io, rama `main`), publicado en GitHub Pages: https://jaquemarto.github.io/ . Lo compila y publica `.github/workflows/pages.yml` en cada push a `main`.
