@@ -1329,3 +1329,6 @@ cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, tr
 /* Con ejemplos, el tablero deja lugar abajo para la barra y el texto del ejemplo */
 .zona:has(.zona-tablero .ejemplos) { --extra: 150px; }
 .zona-tablero .ilus { max-height: calc(100vh - var(--margenes) - var(--cabecera)); }
+/* Ilustración de una pregunta sin responder: se ve borrosa para no dar la respuesta */
+.ilus-velada { position: relative; }
+.ilus-velada > .ilus { filter: blur(7px); opacity: 0.6; pointer-events: none; }

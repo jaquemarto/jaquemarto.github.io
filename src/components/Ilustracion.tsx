@@ -12,34 +12,34 @@ const PIEZAS: { rol: string; nombre: string; valor: string; nota: string }[] = [
   { rol: 'king', nombre: 'Rey', valor: '∞', nota: 'si cae, perdés' },
 ];
 
-function Valores() {
+function Valores({ velada }: { velada?: boolean }) {
   return (
     <div className="ilus ilus-valores">
       <h3>¿Cuánto vale cada pieza?</h3>
       <div className="ilus-piezas">
         {PIEZAS.map((p) => (
-          <div key={p.rol} className={`ilus-pieza ${p.rol === 'king' ? 'rey' : ''}`}>
+          <div key={p.rol} className={`ilus-pieza ${p.rol === 'king' && !velada ? 'rey' : ''}`}>
             <span className={`pieza-img ${p.rol} white`} />
-            <b className="valor">{p.valor}</b>
+            <b className="valor">{velada ? '?' : p.valor}</b>
             <span className="nombre">{p.nombre}</span>
-            <span className="nota">{p.nota}</span>
+            <span className="nota">{velada ? '\u00a0' : p.nota}</span>
           </div>
         ))}
       </div>
-      <div className="ilus-cuentas">
+      {!velada && <div className="ilus-cuentas">
         <span>
           <i className={`pieza-img rook white`} /> = 5 &nbsp;&gt;&nbsp; <i className={`pieza-img knight white`} /> + <i className={`pieza-img pawn white`} /> = 4
         </span>
         <span>
           <i className={`pieza-img queen white`} /> = 9 &nbsp;≈&nbsp; <i className={`pieza-img rook white`} /> + <i className={`pieza-img rook white`} /> = 10
         </span>
-      </div>
+      </div>}
     </div>
   );
 }
 
 /** Barras horizontales con etiqueta: sirven para el reloj y para la rutina de entrenamiento. */
-function Barras({ titulo, filas, pie }: { titulo: string; filas: { nombre: string; valor: number; texto: string; tono: number }[]; pie: string }) {
+function Barras({ titulo, filas, pie, velada }: { titulo: string; filas: { nombre: string; valor: number; texto: string; tono: number }[]; pie: string; velada?: boolean }) {
   const max = Math.max(...filas.map((f) => f.valor));
   return (
     <div className="ilus ilus-barras">
@@ -49,13 +49,13 @@ function Barras({ titulo, filas, pie }: { titulo: string; filas: { nombre: strin
           <div key={f.nombre} className="fila-barra">
             <span className="nombre">{f.nombre}</span>
             <span className="pista-barra">
-              <span className={`barra tono-${f.tono}`} style={{ width: `${(f.valor / max) * 100}%` }} />
+              {!velada && <span className={`barra tono-${f.tono}`} style={{ width: `${(f.valor / max) * 100}%` }} />}
             </span>
-            <span className="texto">{f.texto}</span>
+            <span className="texto">{velada ? '?' : f.texto}</span>
           </div>
         ))}
       </div>
-      <p className="pie">{pie}</p>
+      <p className="pie">{velada ? 'Respondé y te muestro cómo se reparte.' : pie}</p>
     </div>
   );
 }
@@ -107,10 +107,12 @@ function Progreso() {
   );
 }
 
-export default function Ilustracion({ tipo }: { tipo: Tipo }) {
+/** `velada`: la versión para una pregunta todavía sin responder, que no muestra la respuesta. */
+export default function Ilustracion({ tipo, velada }: { tipo: Tipo; velada?: boolean }) {
+  if (velada && (tipo === 'jerarquia' || tipo === 'progreso')) return <div className="ilus-velada"><Ilustracion tipo={tipo} /></div>;
   switch (tipo) {
     case 'valores':
-      return <Valores />;
+      return <Valores velada={velada} />;
     case 'reloj':
       return (
         <Barras
@@ -123,6 +125,7 @@ export default function Ilustracion({ tipo }: { tipo: Tipo }) {
             { nombre: 'Final (si te queda poco)', valor: 2, texto: 'simplificá', tono: 1 },
           ]}
           pie="Momento crítico: un cambio grande, un sacrificio, una amenaza del rival o el paso a un final."
+          velada={velada}
         />
       );
     case 'entrenamiento':
@@ -136,6 +139,7 @@ export default function Ilustracion({ tipo }: { tipo: Tipo }) {
             { nombre: 'Partida lenta + análisis', valor: 40, texto: '1 partida', tono: 3 },
           ]}
           pie="Constancia > intensidad: 1 hora por día le gana a 7 horas el domingo."
+          velada={velada}
         />
       );
     case 'jerarquia':

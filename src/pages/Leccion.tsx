@@ -26,6 +26,8 @@ export default function LeccionPagina({ id }: { id: string }) {
   const [respuesta, setRespuesta] = useState<number | null>(null);
   const [casillaTocada, setCasillaTocada] = useState<{ k: string; ok: boolean } | null>(null);
   const [terminada, setTerminada] = useState(false);
+  // Las opciones de las preguntas se muestran mezcladas (en el contenido la correcta suele ir primera).
+  const [semilla] = useState(() => Math.floor(Math.random() * 1e9));
 
   if (!encontrada) return <p>No encontré esa lección. <a href="#/curso">Volver al curso</a></p>;
   const { leccion, modulo } = encontrada;
@@ -127,7 +129,7 @@ export default function LeccionPagina({ id }: { id: string }) {
       </div>
       <div className="zona">
         <div className="zona-tablero">
-          <VistaPaso key={`${id}-${i}-${intento}`} paso={paso} alTerminar={marcar} respuesta={respuesta} alTocar={(k) => {
+          <VistaPaso key={`${id}-${i}-${intento}`} paso={paso} resuelto={!!hecho[i]} alTerminar={marcar} respuesta={respuesta} alTocar={(k) => {
             if (paso.tipo !== 'casilla' || hecho[i]) return;
             const ok = paso.correctas.includes(k);
             setCasillaTocada({ k, ok });
@@ -163,7 +165,7 @@ export default function LeccionPagina({ id }: { id: string }) {
             )}
             {paso.tipo === 'pregunta' && (
               <div className="opciones" style={{ marginTop: 10 }}>
-                {paso.opciones.map((o, k) => (
+                {mezclar(paso.opciones.length, semilla + i * 7919).map((k) => ({ k, o: paso.opciones[k] })).map(({ k, o }) => (
                   <button
                     key={k}
                     className={`boton opcion ${respuesta !== null && k === paso.correcta && hecho[i] ? 'correcta' : ''} ${respuesta === k && k !== paso.correcta ? 'incorrecta' : ''}`}
@@ -213,21 +215,43 @@ export default function LeccionPagina({ id }: { id: string }) {
   );
 }
 
+/** Un orden de 0..n-1 mezclado, siempre el mismo para la misma semilla. */
+function mezclar(n: number, semilla: number): number[] {
+  const orden = Array.from({ length: n }, (_, k) => k);
+  let x = semilla >>> 0 || 1;
+  for (let k = n - 1; k > 0; k--) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const j = (x >>> 16) % (k + 1);
+    [orden[k], orden[j]] = [orden[j], orden[k]];
+  }
+  return orden;
+}
+
 function VistaPaso({
   paso,
+  resuelto,
   alTerminar,
   alTocar,
   casillaTocada,
 }: {
   paso: Paso;
+  resuelto: boolean;
   alTerminar: (ok: boolean) => void;
   respuesta: number | null;
   alTocar: (k: string) => void;
   casillaTocada: { k: string; ok: boolean } | null;
 }) {
   switch (paso.tipo) {
-    case 'texto':
     case 'pregunta':
+      // Antes de responder, el tablero no da pistas: sin flechas, sin marcas y sin los ejemplos
+      // (que traen la explicación). Todo eso aparece cuando la respuesta es correcta.
+      if (!resuelto) {
+        if (paso.ilustracion) return <Ilustracion tipo={paso.ilustracion} velada />;
+        const primero = paso.fen ? paso : paso.ejemplos?.[0];
+        return <Tablero fen={primero?.fen ?? TABLERO_VACIO} orientacion={primero?.orientacion} formas={[]} />;
+      }
+    // falls through
+    case 'texto':
       if (paso.ilustracion) return <Ilustracion tipo={paso.ilustracion} />;
       if (paso.ejemplos?.length)
         return <Ejemplos base={paso.fen ? { fen: paso.fen, formas: paso.formas, orientacion: paso.orientacion } : undefined} ejemplos={paso.ejemplos} />;
