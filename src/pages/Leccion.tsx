@@ -1,5 +1,5 @@
 // Reproductor de una lección: pasos de texto, ejercicios, preguntas y partidas contra el motor.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Tablero, { flechas } from '../chess/Board';
 import Secuencia from '../components/Secuencia';
 import Estrellas from '../components/Estrellas';
@@ -28,6 +28,20 @@ export default function LeccionPagina({ id }: { id: string }) {
   const [terminada, setTerminada] = useState(false);
   // Las opciones de las preguntas se muestran mezcladas (en el contenido la correcta suele ir primera).
   const [semilla] = useState(() => Math.floor(Math.random() * 1e9));
+  // Opciones equivocadas que ya se probaron en esta pregunta (quedan marcadas y no se pueden volver a tocar).
+  const [probadas, setProbadas] = useState<number[]>([]);
+  // Pasos donde hubo algún error, para el resumen final.
+  const [fallos, setFallos] = useState<Record<number, boolean>>({});
+  // Hacia dónde se movió el último cambio de paso: la tarjeta entra desde ese lado.
+  const [dir, setDir] = useState<1 | -1>(1);
+
+  // Teclado: 1–4 eligen una opción, Enter pasa al siguiente paso. Se lee siempre la última versión.
+  const teclas = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => teclas.current(e);
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, []);
 
   if (!encontrada) return <p>No encontré esa lección. <a href="#/curso">Volver al curso</a></p>;
   const { leccion, modulo } = encontrada;
@@ -41,12 +55,38 @@ export default function LeccionPagina({ id }: { id: string }) {
     if (ok) setHecho((h) => ({ ...h, [i]: true }));
   }
 
+  const ordenOpciones = paso.tipo === 'pregunta' ? mezclar(paso.opciones.length, semilla + i * 7919) : [];
+
+  function elegir(k: number) {
+    if (paso.tipo !== 'pregunta' || hecho[i] || probadas.includes(k)) return;
+    setRespuesta(k);
+    const ok = k === paso.correcta;
+    sonar(ok ? 'bien' : 'mal');
+    if (ok) marcar(true);
+    else {
+      setProbadas((x) => [...x, k]);
+      setFallos((f) => ({ ...f, [i]: true }));
+    }
+  }
+
+  teclas.current = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const objetivo = e.target instanceof Element ? e.target : null;
+    if (objetivo?.closest('input, textarea, select, [contenteditable]')) return;
+    if (paso.tipo === 'pregunta' && /^[1-9]$/.test(e.key)) {
+      const k = ordenOpciones[+e.key - 1];
+      if (k !== undefined) elegir(k);
+      return;
+    }
+    if (e.key === 'Enter' && completo && !terminada && !objetivo?.closest('button:not(.opcion), a, summary')) {
+      e.preventDefault();
+      avanzar();
+    }
+  };
+
   function avanzar() {
     if (i + 1 < leccion.pasos.length) {
-      setI(i + 1);
-      setIntento(0);
-      setRespuesta(null);
-      setCasillaTocada(null);
+      irAPaso(i + 1);
       window.scrollTo(0, 0);
     } else {
       if (!yaCompletada) {
@@ -61,9 +101,11 @@ export default function LeccionPagina({ id }: { id: string }) {
   }
 
   function irAPaso(k: number) {
+    setDir(k < i ? -1 : 1);
     setI(k);
     setIntento(0);
     setRespuesta(null);
+    setProbadas([]);
     setCasillaTocada(null);
   }
 
@@ -72,14 +114,25 @@ export default function LeccionPagina({ id }: { id: string }) {
   }
 
   if (terminada) {
+    const conPregunta = leccion.pasos.filter((x) => x.tipo !== 'texto').length;
+    const limpias = conPregunta - Object.keys(fallos).length;
     return (
-      <div style={{ maxWidth: 680 }}>
-        <div className="tarjeta" style={{ textAlign: 'center', padding: 32 }}>
-          <div style={{ display: 'grid', placeItems: 'center', width: 72, height: 72, margin: '0 auto 6px', borderRadius: '50%', background: 'var(--resalte)', color: '#1d1d1f' }}><Icono nombre="trofeo" tam={36} /></div>
+      <div className="leccion-fin">
+        <div className="tarjeta">
+          <div className="trofeo-fin">
+            <Icono nombre="trofeo" tam={38} />
+          </div>
           <h1>¡Lección completada!</h1>
           <p className="suave">{leccion.titulo}</p>
+          {conPregunta > 0 && (
+            <p className="resumen-fin">
+              {limpias === conPregunta
+                ? `Resolviste los ${conPregunta} ejercicios sin errores.`
+                : `Resolviste ${limpias} de ${conPregunta} ejercicios al primer intento.`}
+            </p>
+          )}
           {leccion.practica?.length ? (
-            <div style={{ margin: '18px 0' }}>
+            <div className="practica-fin">
               <p>
                 <b>Ahora fijalo con práctica real:</b>
               </p>
@@ -94,7 +147,7 @@ export default function LeccionPagina({ id }: { id: string }) {
           ) : null}
           <div className="fila" style={{ justifyContent: 'center', marginTop: 14 }}>
             {siguiente ? (
-              <button className="boton primario" onClick={() => ir(`curso/${siguiente.id}`)}>
+              <button className="boton primario" autoFocus onClick={() => ir(`curso/${siguiente.id}`)}>
                 Siguiente: {siguiente.titulo} →
               </button>
             ) : null}
@@ -107,8 +160,10 @@ export default function LeccionPagina({ id }: { id: string }) {
     );
   }
 
+  const acerto = paso.tipo === 'pregunta' && respuesta === paso.correcta;
+
   return (
-    <div>
+    <div className="leccion">
       <div className="cabecera-zona" style={{ marginBottom: 12, alignItems: 'flex-end' }}>
         <div>
           <a href="#/curso" className="volver-panel" style={{ margin: 0 }}>
@@ -118,33 +173,39 @@ export default function LeccionPagina({ id }: { id: string }) {
         </div>
         {yaCompletada && <span className="etiqueta bien">✓ Completada</span>}
       </div>
-      <div className="pasos-indicador" style={{ marginBottom: 20, maxWidth: 1124, marginInline: 'auto' }}>
-        {leccion.pasos.map((_, k) =>
-          yaCompletada ? (
-            <button key={k} type="button" className={k === i ? 'actual' : 'hecho'} onClick={() => irAPaso(k)} aria-label={`Ir al paso ${k + 1}`} />
-          ) : (
-            <span key={k} className={k < i ? 'hecho' : k === i ? 'actual' : ''} />
-          ),
-        )}
+      <div className="progreso-leccion">
+        <div className="pasos-indicador" role="progressbar" aria-valuemin={1} aria-valuemax={leccion.pasos.length} aria-valuenow={i + 1} aria-label="Progreso de la lección">
+          {leccion.pasos.map((_, k) =>
+            yaCompletada ? (
+              <button key={k} type="button" className={k === i ? 'actual' : 'hecho'} onClick={() => irAPaso(k)} aria-label={`Ir al paso ${k + 1}`} />
+            ) : (
+              <span key={k} className={k < i ? 'hecho' : k === i ? (completo ? 'actual listo' : 'actual') : ''} />
+            ),
+          )}
+        </div>
+        <span className="contador-pasos">
+          <b>{i + 1}</b> de {leccion.pasos.length}
+        </span>
       </div>
       <div className="zona">
-        <div className="zona-tablero">
+        <div className="zona-tablero aparece-tablero" key={`t${i}`}>
           <VistaPaso key={`${id}-${i}-${intento}`} paso={paso} resuelto={!!hecho[i]} alTerminar={marcar} respuesta={respuesta} alTocar={(k) => {
             if (paso.tipo !== 'casilla' || hecho[i]) return;
             const ok = paso.correctas.includes(k);
             setCasillaTocada({ k, ok });
             sonar(ok ? 'bien' : 'mal');
             if (ok) marcar(true);
+            else setFallos((f) => ({ ...f, [i]: true }));
           }} casillaTocada={casillaTocada} />
         </div>
         <div className="panel">
-          <div className="tarjeta texto-leccion">
+          <div className={`tarjeta texto-leccion aparece-panel ${dir < 0 ? 'desde-izquierda' : ''}`} key={`p${i}`}>
             {paso.tipo === 'texto' && paso.titulo && <h2>{paso.titulo}</h2>}
             <Texto texto={paso.texto} />
             {paso.tipo === 'jugada' && hecho[i] && paso.explicacion && (
-              <div className="aviso-caja bien">
+              <Aviso ok>
                 <Texto texto={paso.explicacion} />
-              </div>
+              </Aviso>
             )}
             {paso.tipo === 'jugada' && !hecho[i] && paso.pista && (
               <details className="chico suave">
@@ -159,40 +220,43 @@ export default function LeccionPagina({ id }: { id: string }) {
               </details>
             )}
             {paso.tipo === 'casilla' && casillaTocada && (
-              <div className={`aviso-caja ${casillaTocada.ok ? 'bien' : 'mal'}`}>
+              <Aviso ok={casillaTocada.ok} key={casillaTocada.k}>
                 {casillaTocada.ok ? `¡Sí! ${paso.explicacion ?? ''}` : `Esa es ${casillaTocada.k}. Probá otra vez.`}
-              </div>
+              </Aviso>
             )}
             {paso.tipo === 'pregunta' && (
-              <div className="opciones" style={{ marginTop: 10 }}>
-                {mezclar(paso.opciones.length, semilla + i * 7919).map((k) => ({ k, o: paso.opciones[k] })).map(({ k, o }) => (
-                  <button
-                    key={k}
-                    className={`boton opcion ${respuesta !== null && k === paso.correcta && hecho[i] ? 'correcta' : ''} ${respuesta === k && k !== paso.correcta ? 'incorrecta' : ''}`}
-                    onClick={() => {
-                      if (hecho[i]) return;
-                      setRespuesta(k);
-                      const ok = k === paso.correcta;
-                      sonar(ok ? 'bien' : 'mal');
-                      if (ok) marcar(true);
-                    }}
-                  >
-                    {o}
-                  </button>
-                ))}
+              <div className={`opciones ${hecho[i] ? 'resueltas' : ''}`} role="group" aria-label="Opciones">
+                {ordenOpciones.map((k, j) => {
+                  const correcta = !!hecho[i] && k === paso.correcta;
+                  const mal = probadas.includes(k);
+                  return (
+                    <button
+                      key={k}
+                      className={`boton opcion ${correcta ? 'correcta' : ''} ${mal ? 'incorrecta' : ''}`}
+                      disabled={mal || !!hecho[i]}
+                      aria-pressed={correcta || mal}
+                      onClick={() => elegir(k)}
+                    >
+                      <span className="letra-opcion" aria-hidden>
+                        {correcta ? <Icono nombre="check" tam={15} grosor={2.6} /> : mal ? <Icono nombre="cerrar" tam={14} grosor={2.6} /> : j + 1}
+                      </span>
+                      <span className="texto-opcion">{o(paso.opciones[k])}</span>
+                    </button>
+                  );
+                })}
                 {respuesta !== null && (
-                  <div className={`aviso-caja ${respuesta === paso.correcta ? 'bien' : 'mal'}`}>
-                    {respuesta === paso.correcta ? <Texto texto={paso.explicacion} /> : 'No es esa. Pensalo de nuevo.'}
-                  </div>
+                  <Aviso ok={acerto} key={`r${respuesta}`}>
+                    {acerto ? <Texto texto={paso.explicacion} /> : 'No es esa. Pensalo de nuevo.'}
+                  </Aviso>
                 )}
               </div>
             )}
           </div>
-          <div className="fila">
+          <div className="fila acciones-leccion">
             <button className="boton" onClick={volver} disabled={i === 0}>
               ← Anterior
             </button>
-            <button className="boton primario" onClick={avanzar} disabled={!completo}>
+            <button className={`boton primario ${completo && paso.tipo !== 'texto' && !yaCompletada ? 'listo' : ''}`} onClick={avanzar} disabled={!completo} title="Enter">
               {i + 1 < leccion.pasos.length ? 'Siguiente →' : 'Terminar lección ✓'}
             </button>
             {paso.tipo !== 'texto' && paso.tipo !== 'pregunta' && paso.tipo !== 'casilla' && (
@@ -201,18 +265,32 @@ export default function LeccionPagina({ id }: { id: string }) {
               </button>
             )}
             {!completo && (
-              <button className="boton chico" style={{ marginLeft: 'auto' }} onClick={() => marcar(true)} title="Pasar sin resolver">
+              <button className="boton chico" style={{ marginLeft: 'auto' }} onClick={() => { setFallos((f) => ({ ...f, [i]: true })); marcar(true); }} title="Pasar sin resolver">
                 Saltar
               </button>
             )}
           </div>
-          <p className="chico suave">
-            Paso {i + 1} de {leccion.pasos.length}
-          </p>
         </div>
       </div>
     </div>
   );
+}
+
+/** Caja de resultado: verde con ✓ o roja con ✗, y la avisa al lector de pantalla. */
+function Aviso({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`aviso-caja aviso-resultado ${ok ? 'bien' : 'mal'}`} role="status" aria-live="polite">
+      <span className="icono-resultado" aria-hidden>
+        <Icono nombre={ok ? 'check' : 'cerrar'} tam={14} grosor={2.6} />
+      </span>
+      <div className="cuerpo-resultado">{children}</div>
+    </div>
+  );
+}
+
+/** El texto de una opción: las jugadas entre corchetes se muestran como fichas. */
+function o(texto: string) {
+  return <Texto texto={texto} enUnaLinea />;
 }
 
 /** Un orden de 0..n-1 mezclado, siempre el mismo para la misma semilla. */

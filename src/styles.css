@@ -1132,7 +1132,7 @@ body:has(.reproductor-flotante) .contenido { padding-bottom: 340px; }
 .zona-tablero { max-width: none; width: 100%; }
 .cabecera-zona { max-width: calc(100vh + 330px); }
 .cabecera-zona ~ .zona { --cabecera: 100px; }
-.pasos-indicador ~ .zona { --cabecera: 120px; }
+.pasos-indicador ~ .zona, .progreso-leccion ~ .zona { --cabecera: 120px; }
 .zona:has(> .zona-tablero > .tablero:last-child) { --margenes: 80px; }
 .zona:has(.zona-tablero .barra-tablero) { --extra: 48px; }
 .zona:has(.zona-tablero .eval-vertical) { --extra: -10px; }
@@ -1332,3 +1332,81 @@ cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, tr
 /* Ilustración de una pregunta sin responder: se ve borrosa para no dar la respuesta */
 .ilus-velada { position: relative; }
 .ilus-velada > .ilus { filter: blur(7px); opacity: 0.6; pointer-events: none; }
+
+/* ───────── Lección: progreso, transiciones y respuesta ─────────
+   Lo llamativo es el momento de responder; el resto se mueve solo cuando vos hacés algo. */
+.progreso-leccion { display: flex; align-items: center; gap: 14px; max-width: 1124px; margin: 0 auto 20px; }
+.progreso-leccion .pasos-indicador { flex: 1; }
+.progreso-leccion .pasos-indicador > * { position: relative; overflow: hidden; transition: background-color 0.35s ease-out; }
+.progreso-leccion .pasos-indicador > :not(.hecho):not(.actual) { background: color-mix(in srgb, var(--texto) 11%, transparent); }
+.progreso-leccion .pasos-indicador > .actual { background: color-mix(in srgb, var(--acento) 28%, var(--panel-2)); }
+.progreso-leccion .pasos-indicador > .actual::after {
+  content: ''; position: absolute; inset: 0; background: var(--acento);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.progreso-leccion .pasos-indicador > .actual.listo::after { transform: scaleX(1); }
+.contador-pasos { flex: none; font-size: 0.84rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.contador-pasos b { color: var(--texto); font-weight: 650; }
+/* Sobre los fondos pintados, el contador lleva su propio fondo para leerse. */
+.estilo-vangogh .contador-pasos { background: var(--panel); padding: 3px 10px; border-radius: 99px; box-shadow: var(--sombra-chica); }
+
+/* Al cambiar de paso: la tarjeta entra desde el lado hacia el que avanzaste; el tablero solo aparece
+   (moverlo desfasaría los clics de chessground, que mide el tablero al montarse). */
+@keyframes leccion-entra { from { opacity: 0; transform: translateX(var(--desde, 14px)); } }
+@keyframes leccion-aparece { from { opacity: 0; } }
+.aparece-panel { animation: leccion-entra 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.aparece-panel.desde-izquierda { --desde: -14px; }
+.aparece-tablero { animation: leccion-aparece 0.2s ease-out; }
+
+/* Opciones de las preguntas: número para elegir con el teclado, ✓ o ✗ al responder. */
+.leccion .opciones { margin-top: 12px; }
+.leccion .opcion {
+  display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 9px 14px 9px 9px;
+  line-height: 1.35; transition: background-color 0.15s, color 0.15s, opacity 0.2s, transform 0.12s;
+}
+.leccion .opcion:not(:disabled):active { transform: scale(0.985); }
+.letra-opcion {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px;
+  background: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--suave);
+  font-size: 0.82rem; font-weight: 650; font-variant-numeric: tabular-nums; transition: background-color 0.15s, color 0.15s;
+}
+.leccion .opcion:not(:disabled):hover .letra-opcion { background: var(--acento); color: var(--sobre-acento); }
+.texto-opcion { min-width: 0; }
+.leccion .opcion.correcta { animation: opcion-acierta 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.leccion .opcion.correcta .letra-opcion { background: var(--bien); color: var(--panel); }
+.leccion .opcion.incorrecta { animation: opcion-falla 0.36s ease-in-out; }
+.leccion .opcion.incorrecta:disabled { opacity: 0.85; cursor: default; }
+.leccion .opcion.correcta:disabled { opacity: 1; cursor: default; }
+.leccion .opcion.incorrecta .letra-opcion { background: var(--mal); color: var(--panel); }
+.leccion .opciones.resueltas .opcion:disabled:not(.incorrecta):not(.correcta) { opacity: 0.42; }
+@keyframes opcion-acierta { 0% { transform: scale(1); } 45% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes opcion-falla { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+
+/* Resultado: ícono + texto, nunca solo color. */
+.aviso-resultado { display: flex; align-items: flex-start; gap: 10px; animation: resultado-entra 0.22s ease-out; }
+.icono-resultado { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: currentColor; }
+.icono-resultado .ico { color: var(--panel); }
+.cuerpo-resultado { flex: 1; min-width: 0; }
+@keyframes resultado-entra { from { opacity: 0; transform: translateY(4px); } }
+
+/* "Siguiente" avisa una sola vez cuando se habilita. */
+.acciones-leccion .boton.primario.listo { animation: siguiente-listo 0.9s ease-out 0.15s; }
+@keyframes siguiente-listo {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 55%, transparent); }
+  100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--acento) 0%, transparent); }
+}
+
+/* Fin de la lección */
+.leccion-fin { max-width: 680px; margin: 6vh auto 0; }
+.leccion-fin > .tarjeta { text-align: center; padding: 34px 32px; }
+.trofeo-fin {
+  display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 50%;
+  background: var(--resalte); color: #1d1d1f; animation: trofeo-entra 0.65s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes trofeo-entra { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } }
+.resumen-fin { font-weight: 600; margin: 14px 0 4px; }
+.practica-fin { margin: 18px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .leccion *, .leccion-fin * { animation: none !important; transition: none !important; }
+}
